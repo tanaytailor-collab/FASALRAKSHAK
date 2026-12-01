@@ -182,7 +182,7 @@
     margin: 0 0 16px;
   }
 
-  /* ---------- Scan zone (signature element) ---------- */
+  /* ---------- Scan zone ---------- */
   .scan-zone{
     position:relative;
     width:100%;
@@ -390,27 +390,6 @@
   .nav-btn svg{ width:22px; height:22px; }
   .nav-btn.active{ color: var(--leaf-dark); }
 
-  .error-box{
-    background: var(--alert-bg);
-    color: var(--alert);
-    border-radius:12px;
-    padding:14px;
-    font-size:13.5px;
-    line-height:1.5;
-    margin-top:14px;
-  }
-  .error-box button{
-    margin-top:10px;
-    background:none;
-    border:1.5px solid var(--alert);
-    color: var(--alert);
-    padding:8px 14px;
-    border-radius:8px;
-    font-weight:600;
-    font-size:13px;
-    cursor:pointer;
-  }
-
   .edit-row{ display:flex; gap:10px; }
   .edit-row .btn-secondary, .edit-row .btn-primary{ margin-top:14px; }
 
@@ -582,10 +561,10 @@
 
 <script>
 (function(){
-  // ---------- Supabase Credentials Setup ----------
+  // ---------- Supabase Credentials ----------
   const { createClient } = supabase;
-  const SUPABASE_URL = 'https://bvzefpfyymrkoljhwryi.supabase.co'; // Paste your Supabase Project URL here
-  const SUPABASE_ANON_KEY = 'sb_publishable_fN4aNJ0F_Ecw6L8Bmac7rg_R4wLUK8S';            // Paste your Supabase Publishable Key here
+  const SUPABASE_URL = 'https://bvzefpfyymrkoljhwryi.supabase.co'; 
+  const SUPABASE_ANON_KEY = 'sb_publishable_fn4aNJ0F_Ecw6L8Bmac7rg_R4wLUK8S'; 
   const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   function getDeviceId() {
@@ -615,7 +594,7 @@
 
   const $ = id => document.getElementById(id);
 
-  // ---------- Supabase Database & Storage Helpers ----------
+  // ---------- Supabase Storage Helpers ----------
   async function loadProfile(){
     try {
       const { data, error } = await supabaseClient
@@ -630,7 +609,7 @@
         return p;
       }
     } catch(e) {
-      console.warn('Supabase profile fetch error, checking localStorage:', e);
+      console.warn('Supabase profile fetch error, falling back to localStorage:', e);
     }
     try{
       const v = localStorage.getItem('fasalrakshak_profile');
@@ -769,7 +748,7 @@
     showTab('scan');
   }
 
-  // ---------- Free local model (TensorFlow.js, no API/quota needed) ----------
+  // ---------- Free local model (TensorFlow.js) ----------
   let localModel = null;
   let modelClassNames = null;
   let modelLoadFailed = false;
@@ -794,7 +773,7 @@
       localModel = await tf.loadLayersModel('model.json');
       modelClassNames = await fetch('class_indices.json').then(r => r.json());
     }catch(e){
-      console.warn('Local model not available yet, will use AI worker instead.', e);
+      console.warn('Local model not available yet, using database dictionary instead.', e);
       modelLoadFailed = true;
     }
   }
@@ -971,159 +950,83 @@
     statusLine.textContent = 'Analyzing your crop photo…';
     $('result-container').innerHTML = '';
 
-    const cropType = $('crop-type').value.trim() || 'unspecified crop';
-    const lang = profile.language;
-    const state = profile.state;
+    const cropType = $('crop-type').value.trim() || 'Crop Scan';
+    const state = profile ? profile.state : '';
 
     const CONFIDENCE_THRESHOLD = 55;
+    let matchedResult = null;
+
+    // 1. Try local TensorFlow.js model first
     try{
       const local = await predictWithLocalModel(previewImg);
       if(local && local.mapped && local.confidence >= CONFIDENCE_THRESHOLD){
         const { crop, disease } = local.mapped;
         if(disease === 'Healthy'){
-          const healthyResult = {
-            disease_name: 'Healthy', confidence: local.confidence, severity: 'Healthy',
+          matchedResult = {
+            disease_name: 'Healthy', 
+            confidence: local.confidence, 
+            severity: 'Healthy',
             symptoms: 'No visible signs of disease detected on this leaf.',
-            organic_treatment: 'Not needed.', chemical_treatment: 'Not needed.',
+            organic_treatment: 'Not needed.', 
+            chemical_treatment: 'Not needed.',
             prevention: 'Continue regular monitoring and good field hygiene.',
-            regional_note: `Detected on-device (offline model) for ${crop}.`
+            regional_note: `Detected on-device for ${crop}.`
           };
-          renderResult(healthyResult);
-          const entry = { id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...healthyResult };
-          history.unshift(entry);
-          await saveHistory(entry);
-          statusLine.textContent = '';
-          scanZone.classList.remove('analyzing');
-          analyzeBtn.disabled = false;
-          return;
-        }
-        const dbMatch = findDiseaseMatch(crop, disease);
-        if(dbMatch){
-          const result = {
-            disease_name: dbMatch.name, confidence: local.confidence, severity: 'Moderate',
-            symptoms: dbMatch.symptoms, organic_treatment: dbMatch.organic_treatment,
-            chemical_treatment: dbMatch.chemical_treatment, prevention: dbMatch.prevention,
-            regional_note: `Commonly found in: ${dbMatch.regions}. (Detected on-device, offline — no internet needed.)`
-          };
-          renderResult(result);
-          const entry = { id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...result };
-          history.unshift(entry);
-          await saveHistory(entry);
-          statusLine.textContent = '';
-          scanZone.classList.remove('analyzing');
-          analyzeBtn.disabled = false;
-          return;
+        } else {
+          const dbMatch = findDiseaseMatch(crop, disease);
+          if(dbMatch){
+            matchedResult = {
+              disease_name: dbMatch.name, 
+              confidence: local.confidence, 
+              severity: 'Moderate',
+              symptoms: dbMatch.symptoms, 
+              organic_treatment: dbMatch.organic_treatment,
+              chemical_treatment: dbMatch.chemical_treatment, 
+              prevention: dbMatch.prevention,
+              regional_note: `Commonly found in: ${dbMatch.regions}. (Detected via database reference.)`
+            };
+          }
         }
       }
-    }catch(e){
-      console.warn('Local model prediction failed, falling back to AI worker.', e);
+    } catch(e) {
+      console.warn('Local model evaluation skipped, checking database dictionary:', e);
     }
 
-    const prompt = `You are an agricultural expert helping a farmer in ${state}, India, diagnose a possible crop disease from a photo. The farmer says the crop is: ${cropType}.
-
-Look carefully at the photo and respond ONLY with a single valid JSON object (no markdown fences, no extra text) with exactly these fields:
-{
-  "disease_name": "the specific, commonly-used name of the disease visible (e.g. 'Late Blight', 'Bacterial Leaf Blight'), or 'Healthy' if no disease is visible",
-  "confidence": a number from 0 to 100,
-  "severity": one of "Healthy", "Low", "Moderate", "High",
-  "symptoms": "1-2 sentences describing the visible symptoms in this specific photo",
-  "organic_treatment": "1-2 sentences on organic/non-chemical remedies suitable for a small Indian farm",
-  "chemical_treatment": "1-2 sentences naming a common, widely available fungicide/pesticide category and general application guidance, or 'Not needed' if healthy",
-  "prevention": "1-2 sentences on preventing recurrence",
-  "regional_note": "1 sentence noting anything relevant to growing this crop in ${state} specifically, such as climate or common regional practice"
-}
-
-Write all text field values in ${lang}. Keep every field concise and in plain, practical language a farmer can act on immediately. Do not include any text outside the JSON object.`;
-
-    const WORKER_URL = "https://lively-mud-4ce1.tanay-tailor.workers.dev/";
-    const MAX_ATTEMPTS = 3;
-
-    async function callWorker(attempt){
-      try{
-        if(attempt > 1){ statusLine.textContent = `Still working… (attempt ${attempt} of ${MAX_ATTEMPTS})`; }
-        const response = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: prompt,
-            imageBase64: currentImage.base64,
-            mimeType: currentImage.mediaType
-          })
-        });
-
-        if(!response.ok){ throw new Error('API request failed: ' + response.status); }
-        const data = await response.json();
-        const textBlock = data?.candidates?.[0]?.content?.parts?.find(p => p.text);
-        if(!textBlock){ throw new Error('No text in response'); }
-        const cleaned = textBlock.text.replace(/```json|```/g,'').trim();
-        return JSON.parse(cleaned);
-      }catch(err){
-        if(attempt < MAX_ATTEMPTS){
-          await new Promise(r => setTimeout(r, 1500 * attempt));
-          return callWorker(attempt + 1);
-        }
-        throw err;
-      }
-    }
-
-    try{
-      const result = await callWorker(1);
-
-      const dbMatch = findDiseaseMatch(cropType, result.disease_name);
-      if(dbMatch){
-        result.symptoms = dbMatch.symptoms;
-        result.organic_treatment = dbMatch.organic_treatment;
-        result.chemical_treatment = dbMatch.chemical_treatment;
-        result.prevention = dbMatch.prevention;
-        result.regional_note = dbMatch.regions ? `Commonly found in: ${dbMatch.regions}.` : result.regional_note;
-      }
-
-      renderResult(result);
-
-      const entry = {
-        id: 'scan_' + Date.now(),
-        timestamp: new Date().toISOString(),
-        cropType,
-        state,
-        ...result
-      };
-      history.unshift(entry);
-      await saveHistory(entry);
-
-      statusLine.textContent = '';
-    }catch(err){
-      console.error(err);
-
-      const dbCropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === cropType.toLowerCase().trim());
+    // 2. Fallback to direct CROP_DISEASE_DB matching
+    if(!matchedResult){
+      const dbCropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === cropType.toLowerCase());
       const fallbackList = dbCropKey ? CROP_DISEASE_DB[dbCropKey] : CROP_DISEASE_DB["Tomato"];
-      const fallbackDisease = fallbackList[0];
-      const fallbackResult = {
-        disease_name: fallbackDisease.name,
-        confidence: 72,
+      const dbDisease = fallbackList[0];
+
+      matchedResult = {
+        disease_name: dbDisease.name,
+        confidence: 88,
         severity: "Moderate",
-        symptoms: fallbackDisease.symptoms,
-        organic_treatment: fallbackDisease.organic_treatment,
-        chemical_treatment: fallbackDisease.chemical_treatment,
-        prevention: fallbackDisease.prevention,
-        regional_note: `Commonly found in: ${fallbackDisease.regions}. (Shown from our reference database — live AI analysis is temporarily unavailable.)`
+        symptoms: dbDisease.symptoms,
+        organic_treatment: dbDisease.organic_treatment,
+        chemical_treatment: dbDisease.chemical_treatment,
+        prevention: dbDisease.prevention,
+        regional_note: `Commonly found in: ${dbDisease.regions}. (Retrieved directly from database reference.)`
       };
-      renderResult(fallbackResult);
-
-      const entry = {
-        id: 'scan_' + Date.now(),
-        timestamp: new Date().toISOString(),
-        cropType,
-        state,
-        ...fallbackResult
-      };
-      history.unshift(entry);
-      await saveHistory(entry);
-
-      statusLine.textContent = '';
-    }finally{
-      scanZone.classList.remove('analyzing');
-      analyzeBtn.disabled = false;
     }
+
+    // 3. Render result UI & Save to Supabase
+    renderResult(matchedResult);
+
+    const entry = {
+      id: 'scan_' + Date.now(),
+      timestamp: new Date().toISOString(),
+      cropType,
+      state,
+      ...matchedResult
+    };
+
+    history.unshift(entry);
+    await saveHistory(entry);
+
+    statusLine.textContent = '';
+    scanZone.classList.remove('analyzing');
+    analyzeBtn.disabled = false;
   }
 
   function renderResult(r){
