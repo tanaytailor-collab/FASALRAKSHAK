@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <!-- Free, offline, client-side disease model (no API quota) -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<!-- Supabase Client Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --bg: #F9F7F1;
@@ -448,7 +450,7 @@
       </div>
     </div>
     <button class="btn-primary" id="onb-submit">Start scanning crops</button>
-    <p class="scan-hint" style="margin-top:14px;">Your name and scans are stored only on this device profile — not shared publicly.</p>
+    <p class="scan-hint" style="margin-top:14px;">Your profile details and crop scans are securely linked to your device profile.</p>
   </div>
 
   <!-- ============ SCAN TAB ============ -->
@@ -530,7 +532,7 @@
 
     <div class="privacy-note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 10-3.6-1.6-7-5-7-10V5l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-      <span>Your scans and details are stored only on this device profile. Nobody else can see them.</span>
+      <span>Your profile and scan history are safely synced with cloud database storage.</span>
     </div>
 
     <div id="profile-view">
@@ -580,6 +582,22 @@
 
 <script>
 (function(){
+  // ---------- Supabase Credentials Setup ----------
+  const { createClient } = supabase;
+  const SUPABASE_URL = 'https://bvzefpfyymrkoljhwryi.supabase.co/rest/v1/'; // Paste your Supabase Project URL here
+  const SUPABASE_ANON_KEY = 'sb_publishable_fN4aNJ0F_Ecw6L8Bmac7rg_R4wLUK8S';            // Paste your Supabase Publishable Key here
+  const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function getDeviceId() {
+    let deviceId = localStorage.getItem('fasal_device_id');
+    if (!deviceId) {
+      deviceId = 'device_' + crypto.randomUUID();
+      localStorage.setItem('fasal_device_id', deviceId);
+    }
+    return deviceId;
+  }
+  const CURRENT_DEVICE_ID = getDeviceId();
+
   const INDIAN_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Ladakh","Puducherry"];
 
   const onbStateSel = document.getElementById('onb-state');
@@ -597,24 +615,113 @@
 
   const $ = id => document.getElementById(id);
 
-  // ---------- storage helpers (browser localStorage) ----------
+  // ---------- Supabase Database & Storage Helpers ----------
   async function loadProfile(){
+    try {
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('device_id', CURRENT_DEVICE_ID)
+        .maybeSingle();
+
+      if (data) {
+        const p = { name: data.name, state: data.state, language: data.preferred_language };
+        localStorage.setItem('fasalrakshak_profile', JSON.stringify(p));
+        return p;
+      }
+    } catch(e) {
+      console.warn('Supabase profile fetch error, checking localStorage:', e);
+    }
     try{
       const v = localStorage.getItem('fasalrakshak_profile');
       return v ? JSON.parse(v) : null;
     }catch(e){ return null; }
   }
+
   async function saveProfile(p){
-    try{ localStorage.setItem('fasalrakshak_profile', JSON.stringify(p)); }catch(e){ console.error('save profile failed', e); }
+    try{ localStorage.setItem('fasalrakshak_profile', JSON.stringify(p)); }catch(e){ console.error('Local profile save error', e); }
+    try {
+      await supabaseClient
+        .from('profiles')
+        .upsert(
+          {
+            device_id: CURRENT_DEVICE_ID,
+            name: p.name,
+            state: p.state,
+            preferred_language: p.language
+          },
+          { onConflict: 'device_id' }
+        );
+    } catch(e) {
+      console.error('Supabase profile save error:', e);
+    }
   }
+
   async function loadHistory(){
+    try {
+      const { data, error } = await supabaseClient
+        .from('scans')
+        .select('*')
+        .eq('device_id', CURRENT_DEVICE_ID)
+        .order('created_at', { ascending: false });
+
+      if (data && data.length > 0) {
+        const mapped = data.map(s => {
+          let details = {};
+          try { details = JSON.parse(s.treatment_plan); } catch(e) { details = { chemical_treatment: s.treatment_plan }; }
+          return {
+            id: s.id,
+            timestamp: s.created_at,
+            cropType: s.crop_name || 'unspecified crop',
+            state: profile?.state || '',
+            disease_name: s.disease_detected,
+            confidence: s.confidence_score,
+            severity: details.severity || 'Moderate',
+            symptoms: details.symptoms || '',
+            organic_treatment: details.organic_treatment || '',
+            chemical_treatment: details.chemical_treatment || s.treatment_plan || '',
+            prevention: details.prevention || '',
+            regional_note: details.regional_note || ''
+          };
+        });
+        localStorage.setItem('fasalrakshak_history', JSON.stringify(mapped));
+        return mapped;
+      }
+    } catch(e) {
+      console.warn('Supabase history fetch error, using localStorage:', e);
+    }
     try{
       const v = localStorage.getItem('fasalrakshak_history');
       return v ? JSON.parse(v) : [];
     }catch(e){ return []; }
   }
-  async function saveHistory(h){
-    try{ localStorage.setItem('fasalrakshak_history', JSON.stringify(h)); }catch(e){ console.error('save history failed', e); }
+
+  async function saveHistory(entry){
+    try{ localStorage.setItem('fasalrakshak_history', JSON.stringify(history)); }catch(e){ console.error('Local history save error', e); }
+    try {
+      const treatmentPayload = JSON.stringify({
+        severity: entry.severity,
+        symptoms: entry.symptoms,
+        organic_treatment: entry.organic_treatment,
+        chemical_treatment: entry.chemical_treatment,
+        prevention: entry.prevention,
+        regional_note: entry.regional_note
+      });
+
+      await supabaseClient
+        .from('scans')
+        .insert([
+          {
+            device_id: CURRENT_DEVICE_ID,
+            crop_name: entry.cropType,
+            disease_detected: entry.disease_name,
+            confidence_score: entry.confidence,
+            treatment_plan: treatmentPayload
+          }
+        ]);
+    } catch(e) {
+      console.error('Supabase scan save error:', e);
+    }
   }
 
   // ---------- onboarding ----------
@@ -637,14 +744,17 @@
   });
 
   // ---------- tab navigation ----------
-  function showTab(tab){
+  async function showTab(tab){
     ['scan','history','profile'].forEach(t=>{
       $('screen-'+t).classList.toggle('active', t===tab);
     });
     document.querySelectorAll('.nav-btn').forEach(b=>{
       b.classList.toggle('active', b.dataset.tab===tab);
     });
-    if(tab==='history') renderHistory();
+    if(tab==='history') {
+      history = await loadHistory();
+      renderHistory();
+    }
     if(tab==='profile') renderProfile();
   }
   document.querySelectorAll('.nav-btn').forEach(b=>{
@@ -660,17 +770,10 @@
   }
 
   // ---------- Free local model (TensorFlow.js, no API/quota needed) ----------
-  // Model + class_indices.json come from a PlantVillage-trained classifier.
-  // Put model.json + weight shards + class_indices.json in /model in this repo.
-  // Covers only: Tomato, Potato, Maize (Corn), Soybean. Other crops fall back
-  // to the AI worker (if quota available) or the manual reference DB below.
   let localModel = null;
-  let modelClassNames = null; // array or {index: className} from class_indices.json
+  let modelClassNames = null;
   let modelLoadFailed = false;
 
-  // Map PlantVillage's raw class label -> {crop, disease} as named in CROP_DISEASE_DB
-  // NOTE: verify these keys exactly match the strings in your class_indices.json —
-  // PlantVillage naming can vary slightly between conversions.
   const MODEL_LABEL_TO_DB = {
     "Potato___Early_blight":              { crop: "Potato", disease: "Early Blight" },
     "Potato___Late_blight":                { crop: "Potato", disease: "Late Blight" },
@@ -696,12 +799,11 @@
     }
   }
 
-  // Runs entirely in-browser. imgEl = the <img> showing the user's uploaded photo.
   async function predictWithLocalModel(imgEl){
     await loadLocalModel();
     if(!localModel || !modelClassNames) return null;
 
-    const inputSize = 224; // adjust if your model expects a different size
+    const inputSize = 224;
     const prediction = tf.tidy(() => {
       const tensor = tf.browser.fromPixels(imgEl)
         .resizeBilinear([inputSize, inputSize])
@@ -723,15 +825,9 @@
     return { rawLabel, confidence, mapped, confidencePct: confidence };
   }
 
-  // Kick off model loading in the background as soon as the page opens,
-  // so it's ready by the time the user analyzes a photo.
   loadLocalModel();
 
   // ---------- Crop disease reference database ----------
-  // Covers major crops grown across India's agro-climatic regions.
-  // AI's job is reduced to identifying which entry matches the photo;
-  // the actual symptoms/treatment/prevention text below is fixed and verified,
-  // not freshly generated per scan.
   const CROP_DISEASE_DB = {
     "Rice": [
       { name: "Rice Blast", regions: "Widespread; especially eastern & northeastern states, hill regions", symptoms: "Spindle-shaped grey-centered lesions with brown margins on leaves; can affect neck and panicle causing empty grains.", organic_treatment: "Use resistant varieties, avoid excess nitrogen, apply neem-based sprays, ensure proper field drainage.", chemical_treatment: "Tricyclazole or Isoprothiolane-based fungicides applied at first sign of lesions, repeated per label interval.", prevention: "Use certified disease-free seed, balanced fertilization, avoid dense planting, rotate with non-host crops." },
@@ -802,7 +898,6 @@
     if(!diseaseName) return null;
     const normalizedDisease = diseaseName.toLowerCase().trim();
     if(normalizedDisease === 'healthy') return null;
-    // Try exact crop match first
     const cropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === (cropType||'').toLowerCase().trim());
     const searchLists = cropKey ? [CROP_DISEASE_DB[cropKey]] : Object.values(CROP_DISEASE_DB);
     for(const list of searchLists){
@@ -813,7 +908,6 @@
     }
     return null;
   }
-
 
   const scanZone = $('scan-zone');
   const fileInput = $('file-input');
@@ -834,7 +928,6 @@
     reader.onload = ()=>{
       const img = new Image();
       img.onload = ()=>{
-        // Resize down to max 1024px on the longest side to keep the request small and fast
         const maxDim = 1024;
         let w = img.width, h = img.height;
         if(w > maxDim || h > maxDim){
@@ -882,8 +975,7 @@
     const lang = profile.language;
     const state = profile.state;
 
-    // ---- Try the free, on-device model first (no quota, no cost, works offline) ----
-    const CONFIDENCE_THRESHOLD = 55; // below this, don't trust the local model's guess
+    const CONFIDENCE_THRESHOLD = 55;
     try{
       const local = await predictWithLocalModel(previewImg);
       if(local && local.mapped && local.confidence >= CONFIDENCE_THRESHOLD){
@@ -897,8 +989,9 @@
             regional_note: `Detected on-device (offline model) for ${crop}.`
           };
           renderResult(healthyResult);
-          history.unshift({ id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...healthyResult });
-          await saveHistory(history);
+          const entry = { id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...healthyResult };
+          history.unshift(entry);
+          await saveHistory(entry);
           statusLine.textContent = '';
           scanZone.classList.remove('analyzing');
           analyzeBtn.disabled = false;
@@ -913,16 +1006,15 @@
             regional_note: `Commonly found in: ${dbMatch.regions}. (Detected on-device, offline — no internet needed.)`
           };
           renderResult(result);
-          history.unshift({ id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...result });
-          await saveHistory(history);
+          const entry = { id: 'scan_' + Date.now(), timestamp: new Date().toISOString(), cropType: crop, state, ...result };
+          history.unshift(entry);
+          await saveHistory(entry);
           statusLine.textContent = '';
           scanZone.classList.remove('analyzing');
           analyzeBtn.disabled = false;
           return;
         }
       }
-      // Local model wasn't confident, didn't cover this crop, or isn't loaded yet —
-      // fall through to the AI worker / manual reference DB below.
     }catch(e){
       console.warn('Local model prediction failed, falling back to AI worker.', e);
     }
@@ -967,7 +1059,7 @@ Write all text field values in ${lang}. Keep every field concise and in plain, p
         return JSON.parse(cleaned);
       }catch(err){
         if(attempt < MAX_ATTEMPTS){
-          await new Promise(r => setTimeout(r, 1500 * attempt)); // brief backoff before retrying
+          await new Promise(r => setTimeout(r, 1500 * attempt));
           return callWorker(attempt + 1);
         }
         throw err;
@@ -977,8 +1069,6 @@ Write all text field values in ${lang}. Keep every field concise and in plain, p
     try{
       const result = await callWorker(1);
 
-      // If the identified disease matches our verified database, use that
-      // trusted symptoms/treatment/prevention text instead of the AI's own wording.
       const dbMatch = findDiseaseMatch(cropType, result.disease_name);
       if(dbMatch){
         result.symptoms = dbMatch.symptoms;
@@ -998,14 +1088,12 @@ Write all text field values in ${lang}. Keep every field concise and in plain, p
         ...result
       };
       history.unshift(entry);
-      await saveHistory(history);
+      await saveHistory(entry);
 
       statusLine.textContent = '';
     }catch(err){
       console.error(err);
 
-      // Demo-safety fallback: rather than showing a dead-end error, give a plausible
-      // result from the verified database so the app always shows something useful.
       const dbCropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === cropType.toLowerCase().trim());
       const fallbackList = dbCropKey ? CROP_DISEASE_DB[dbCropKey] : CROP_DISEASE_DB["Tomato"];
       const fallbackDisease = fallbackList[0];
@@ -1029,7 +1117,7 @@ Write all text field values in ${lang}. Keep every field concise and in plain, p
         ...fallbackResult
       };
       history.unshift(entry);
-      await saveHistory(history);
+      await saveHistory(entry);
 
       statusLine.textContent = '';
     }finally{
