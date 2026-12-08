@@ -1164,5 +1164,181 @@
   })();
 })();
 </script>
+
+<!-- ===== FasalRakshak Hindi support ===== -->
+<script>
+(function(){
+  var EXACT = new Map(Object.entries({
+    // ---- screens and buttons ----
+    "Photograph a crop leaf. Get an instant AI diagnosis and treatment plan for your region — anywhere in India.":"फसल की पत्ती की फोटो लें। अपने क्षेत्र के लिए तुरंत AI निदान और उपचार योजना पाएं — भारत में कहीं भी।",
+    "Your name":"आपका नाम","Your state":"आपका राज्य","Select your state":"अपना राज्य चुनें",
+    "Preferred language":"पसंदीदा भाषा","Start scanning crops":"फसल स्कैन करना शुरू करें",
+    "Your profile details and crop scans are securely linked to your device profile.":"आपकी प्रोफ़ाइल की जानकारी और फसल स्कैन आपके डिवाइस प्रोफ़ाइल से सुरक्षित रूप से जुड़े हैं।",
+    "Welcome":"स्वागत है","New scan":"नया स्कैन","Diagnose a crop":"फसल की जाँच करें","Crop (optional)":"फसल (वैकल्पिक)",
+    "Tap the frame":"फ्रेम पर टैप करें",
+    "to photograph or upload a clear photo of the affected leaf or plant.":"और प्रभावित पत्ती या पौधे की साफ़ फोटो लें या अपलोड करें।",
+    "Analyze photo":"फोटो का विश्लेषण करें","Analyzing your crop photo…":"आपकी फसल की फोटो का विश्लेषण हो रहा है…",
+    "Your scan history":"आपका स्कैन इतिहास","History":"इतिहास","No scans yet.":"अभी तक कोई स्कैन नहीं।",
+    "Your diagnosed crops will appear here.":"आपकी जाँची गई फसलें यहाँ दिखाई देंगी।",
+    "Your profile":"आपकी प्रोफ़ाइल","Edit profile":"प्रोफ़ाइल बदलें",
+    "Your profile and scan history are safely synced with cloud database storage.":"आपकी प्रोफ़ाइल और स्कैन इतिहास क्लाउड डेटाबेस में सुरक्षित रूप से सेव हैं।",
+    "Cancel":"रद्द करें","Save changes":"बदलाव सेव करें","Scan":"स्कैन","Profile":"प्रोफ़ाइल",
+    "e.g. Ramesh Kumar":"जैसे रमेश कुमार",
+    "e.g. Wheat, Cotton, Tomato":"जैसे Tomato, Potato, Maize (अंग्रेज़ी नाम)",
+    // ---- result card ----
+    "Confidence:":"विश्वास स्तर:","Symptoms":"लक्षण","Organic treatment":"जैविक उपचार",
+    "Chemical treatment":"रासायनिक उपचार","Prevention":"रोकथाम","Start a new scan":"नया स्कैन शुरू करें",
+    "Healthy":"स्वस्थ","Low":"कम","Moderate":"मध्यम","High":"अधिक",
+    "No visible signs of disease detected on this leaf.":"इस पत्ती पर बीमारी के कोई स्पष्ट लक्षण नहीं मिले।",
+    "Not needed.":"आवश्यक नहीं।",
+    "Continue regular monitoring and good field hygiene.":"नियमित निगरानी और खेत की अच्छी साफ़-सफ़ाई जारी रखें।",
+    // ---- disease names ----
+    "Early Blight":"अगेती झुलसा (अर्ली ब्लाइट)","Late Blight":"पछेती झुलसा (लेट ब्लाइट)",
+    "Tomato Leaf Curl Virus":"टमाटर पर्ण कुंचन विषाणु (लीफ कर्ल वायरस)","Common Rust":"सामान्य रतुआ (कॉमन रस्ट)",
+    "Turcicum Leaf Blight (Northern Corn Leaf Blight)":"टर्सिकम पर्ण झुलसा (उत्तरी मक्का पर्ण झुलसा)",
+    // ---- Tomato: Early Blight ----
+    "Concentric dark brown rings ('target spot') on older leaves, leading to yellowing and drop.":"पुरानी पत्तियों पर गहरे भूरे गोल छल्ले ('टारगेट स्पॉट') बनते हैं, जिससे पत्तियाँ पीली पड़कर झड़ जाती हैं।",
+    "Neem oil spray, remove infected lower leaves, mulch soil to prevent splash.":"नीम तेल का छिड़काव करें, संक्रमित निचली पत्तियाँ हटा दें, छींटे रोकने के लिए मिट्टी पर मल्च बिछाएँ।",
+    "Mancozeb or Chlorothalonil-based fungicide spray at first symptom.":"पहला लक्षण दिखते ही मैन्कोज़ेब या क्लोरोथैलोनिल आधारित फफूंदनाशक का छिड़काव करें।",
+    "Crop rotation, avoid overhead watering, adequate plant spacing for airflow.":"फसल चक्र अपनाएँ, ऊपर से पानी देने से बचें, हवा के लिए पौधों के बीच पर्याप्त दूरी रखें।",
+    // ---- Tomato: Late Blight ----
+    "Water-soaked irregular lesions on leaves turning brown/black rapidly, white fungal growth under leaf in humid weather.":"पत्तियों पर पानी जैसे अनियमित धब्बे जो तेज़ी से भूरे/काले हो जाते हैं; नम मौसम में पत्ती के नीचे सफ़ेद फफूंद दिखती है।",
+    "Remove and destroy infected plants immediately, avoid overhead irrigation, copper-based organic fungicide.":"संक्रमित पौधों को तुरंत हटाकर नष्ट करें, ऊपर से सिंचाई से बचें, तांबा आधारित जैविक फफूंदनाशक का उपयोग करें।",
+    "Metalaxyl + Mancozeb combination fungicide spray at first sign, repeat per label.":"पहले लक्षण पर मेटालैक्सिल + मैन्कोज़ेब मिश्रित फफूंदनाशक का छिड़काव करें, लेबल के अनुसार दोहराएँ।",
+    "Use resistant varieties, avoid dense planting, monitor closely during cool wet weather.":"प्रतिरोधी किस्में लगाएँ, घनी बुवाई से बचें, ठंडे गीले मौसम में बारीकी से निगरानी रखें।",
+    // ---- Tomato: Leaf Curl Virus ----
+    "Upward curling and crinkling of leaves, stunted plant growth, reduced fruiting.":"पत्तियाँ ऊपर की ओर मुड़ती और सिकुड़ती हैं, पौधे की बढ़वार रुक जाती है, फल कम लगते हैं।",
+    "Remove infected plants, yellow sticky traps for whitefly, neem oil spray to reduce vector population.":"संक्रमित पौधे हटाएँ, सफ़ेद मक्खी के लिए पीले चिपचिपे ट्रैप लगाएँ, वाहक कीट घटाने के लिए नीम तेल छिड़कें।",
+    "Imidacloprid-based insecticide to control whitefly vector.":"सफ़ेद मक्खी (वाहक) नियंत्रण के लिए इमिडाक्लोप्रिड आधारित कीटनाशक का उपयोग करें।",
+    "Use virus-resistant/tolerant varieties, insect-proof nursery nets, timely transplanting.":"विषाणु-प्रतिरोधी/सहनशील किस्में लगाएँ, नर्सरी में कीट-रोधी जाली लगाएँ, समय पर रोपाई करें।",
+    // ---- Potato: Late Blight ----
+    "Dark water-soaked patches on leaves with white fungal growth underneath in humid weather, rapid spread.":"पत्तियों पर गहरे पानी जैसे धब्बे, नम मौसम में नीचे सफ़ेद फफूंद, और तेज़ी से फैलाव।",
+    "Remove and destroy infected plants, avoid overhead irrigation especially in evening.":"संक्रमित पौधों को हटाकर नष्ट करें, ऊपर से सिंचाई से बचें, खासकर शाम को।",
+    "Metalaxyl + Mancozeb fungicide spray at first appearance, repeated per label schedule.":"पहली बार दिखते ही मेटालैक्सिल + मैन्कोज़ेब फफूंदनाशक छिड़कें, लेबल के कार्यक्रम के अनुसार दोहराएँ।",
+    "Use certified disease-free seed tubers, resistant varieties, proper field drainage.":"प्रमाणित रोगमुक्त बीज कंद, प्रतिरोधी किस्में और खेत में उचित जल निकासी रखें।",
+    // ---- Potato: Early Blight ----
+    "Dark concentric ring spots on older leaves, leading to leaf drop.":"पुरानी पत्तियों पर गहरे गोल छल्ले वाले धब्बे, जिससे पत्तियाँ झड़ जाती हैं।",
+    "Remove infected leaves, ensure balanced fertilization, neem-based spray.":"संक्रमित पत्तियाँ हटाएँ, संतुलित खाद दें, नीम आधारित छिड़काव करें।",
+    "Mancozeb-based fungicide spray at early symptom stage.":"शुरुआती लक्षण दिखते ही मैन्कोज़ेब आधारित फफूंदनाशक का छिड़काव करें।",
+    "Crop rotation, adequate plant spacing, avoid nutrient stress.":"फसल चक्र अपनाएँ, पौधों के बीच पर्याप्त दूरी रखें, पोषक तत्वों की कमी न होने दें।",
+    // ---- Maize: Turcicum Leaf Blight ----
+    "Long elliptical greyish-green to tan lesions on leaves, coalescing in severe infection.":"पत्तियों पर लंबे अंडाकार स्लेटी-हरे से भूरे धब्बे, गंभीर संक्रमण में आपस में मिल जाते हैं।",
+    "Remove and destroy crop residue after harvest, use resistant varieties.":"कटाई के बाद फसल अवशेष हटाकर नष्ट करें, प्रतिरोधी किस्में लगाएँ।",
+    "Mancozeb or Propiconazole fungicide spray at first sign of lesions.":"धब्बे दिखते ही मैन्कोज़ेब या प्रोपिकोनाज़ोल फफूंदनाशक का छिड़काव करें।",
+    "Crop rotation, resistant hybrids, timely sowing.":"फसल चक्र, प्रतिरोधी संकर किस्में और समय पर बुवाई।",
+    // ---- Maize: Common Rust ----
+    "Small reddish-brown powdery pustules scattered on both leaf surfaces.":"पत्ती की दोनों सतहों पर छोटे लालिमा लिए भूरे चूर्णी दाने बिखरे होते हैं।",
+    "Use resistant hybrids, remove volunteer maize plants between seasons.":"प्रतिरोधी संकर किस्में लगाएँ, मौसमों के बीच अपने-आप उगे मक्का के पौधे हटा दें।",
+    "Propiconazole-based fungicide spray if severe.":"गंभीर होने पर प्रोपिकोनाज़ोल आधारित फफूंदनाशक का छिड़काव करें।",
+    "Resistant variety selection, timely sowing, field monitoring.":"प्रतिरोधी किस्मों का चयन, समय पर बुवाई और खेत की निगरानी।",
+    // ---- states ----
+    "Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Bihar":"बिहार","Chhattisgarh":"छत्तीसगढ़",
+    "Goa":"गोवा","Gujarat":"गुजरात","Haryana":"हरियाणा","Himachal Pradesh":"हिमाचल प्रदेश","Jharkhand":"झारखंड",
+    "Karnataka":"कर्नाटक","Kerala":"केरल","Madhya Pradesh":"मध्य प्रदेश","Maharashtra":"महाराष्ट्र","Manipur":"मणिपुर",
+    "Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Punjab":"पंजाब","Rajasthan":"राजस्थान",
+    "Sikkim":"सिक्किम","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","Uttar Pradesh":"उत्तर प्रदेश",
+    "Uttarakhand":"उत्तराखंड","West Bengal":"पश्चिम बंगाल","Delhi":"दिल्ली","Jammu and Kashmir":"जम्मू और कश्मीर",
+    "Ladakh":"लद्दाख","Puducherry":"पुदुचेरी"
+  }));
+
+  var SUB = Object.entries({
+    "Commonly found in:":"आमतौर पर पाया जाता है:",
+    "(Detected via database reference.)":"(डेटाबेस संदर्भ से पहचाना गया।)",
+    "(Retrieved directly from database reference.)":"(सीधे डेटाबेस संदर्भ से लिया गया।)",
+    "Detected on-device for":"डिवाइस पर पहचाना गया —",
+    "Namaste,":"नमस्ते,",
+    "Widespread across India, worse in humid conditions":"पूरे भारत में व्यापक, नम मौसम में अधिक",
+    "Cooler humid regions, hill states, winter crop in plains":"ठंडे नम क्षेत्र, पहाड़ी राज्य, मैदानों में सर्दियों की फसल",
+    "Widespread, transmitted by whitefly":"व्यापक, सफ़ेद मक्खी से फैलता है",
+    "Hill states, winter potato belts of UP, Bihar, West Bengal":"पहाड़ी राज्य; उत्तर प्रदेश, बिहार, पश्चिम बंगाल की सर्दियों की आलू पट्टी",
+    "Widespread potato-growing regions":"आलू उगाने वाले व्यापक क्षेत्र",
+    "Widespread maize belts, especially humid regions":"मक्का की व्यापक पट्टियाँ, विशेषकर नम क्षेत्र",
+    "Widespread, cooler humid conditions":"व्यापक, ठंडी नम परिस्थितियाँ",
+    "Tomato":"टमाटर","Potato":"आलू","Maize":"मक्का","Soybean":"सोयाबीन"
+  }).sort(function(a,b){ return b[0].length - a[0].length; });
+
+  var store = new WeakMap();
+  var obs = null, raf = 0;
+
+  function isHindi(){
+    if(window.__fasalLang) return window.__fasalLang === 'Hindi';
+    try{
+      var p = JSON.parse(localStorage.getItem('fasalrakshak_profile') || 'null');
+      return !!p && p.language === 'Hindi';
+    }catch(e){ return false; }
+  }
+
+  function tr(s){
+    var t = s.trim();
+    if(EXACT.has(t)) return s.replace(t, EXACT.get(t));
+    var r = s;
+    for(var i = 0; i < SUB.length; i++){
+      if(r.indexOf(SUB[i][0]) !== -1) r = r.split(SUB[i][0]).join(SUB[i][1]);
+    }
+    return r;
+  }
+
+  function apply(){
+    var root = document.body;
+    if(!root) return;
+
+    var hi = isHindi();
+    if(obs) obs.disconnect();
+
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while((n = w.nextNode())){
+      var pn = n.parentNode && n.parentNode.nodeName;
+      if(pn === 'SCRIPT' || pn === 'STYLE') continue;
+      var rec = store.get(n);
+      if(rec && n.nodeValue !== rec.t) rec = null;
+      var orig = rec ? rec.o : n.nodeValue;
+      var out = hi ? tr(orig) : orig;
+      if(out !== n.nodeValue) n.nodeValue = out;
+      if(hi && out !== orig) store.set(n, {o: orig, t: out}); else store.delete(n);
+    }
+
+    document.querySelectorAll('[placeholder]').forEach(function(e){
+      if(!e.dataset.enPh) e.dataset.enPh = e.getAttribute('placeholder');
+      var en = e.dataset.enPh;
+      e.setAttribute('placeholder', hi && EXACT.has(en) ? EXACT.get(en) : en);
+    });
+
+    document.documentElement.lang = hi ? 'hi' : 'en';
+    if(obs) obs.observe(root, {childList: true, subtree: true, characterData: true});
+  }
+
+  var headTarget = document.head || document.documentElement;
+  if(headTarget){
+    var f = document.createElement('link');
+    f.rel = 'stylesheet';
+    f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap';
+    headTarget.appendChild(f);
+
+    var st = document.createElement('style');
+    st.textContent = "html[lang=hi] :not(.mono){font-family:'Work Sans','Noto Sans Devanagari',sans-serif !important;}";
+    headTarget.appendChild(st);
+  }
+
+  obs = new MutationObserver(function(){
+    if(raf) return;
+    raf = requestAnimationFrame(function(){ raf = 0; apply(); });
+  });
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.lang-btn');
+    if(b){ window.__fasalLang = b.dataset.lang; apply(); return; }
+    if(e.target.closest && e.target.closest('#edit-profile-btn, #cancel-edit-btn')){
+      setTimeout(function(){ window.__fasalLang = undefined; apply(); }, 50);
+    }
+  }, true);
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', apply, {once: true});
+  } else {
+    apply();
+  }
+})();
+</script>
 </body>
 </html>
+```[cite: 2]
