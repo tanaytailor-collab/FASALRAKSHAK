@@ -3,14 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>FasalRakshak — AI Crop Disease Scan</title>
+<title>FasalRakshak — Crop Disease Scan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<!-- Free, offline, client-side disease model (no API quota) -->
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-<!-- Supabase Client Library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --bg: #F9F7F1;
@@ -20,7 +16,6 @@
     --leaf: #4B7F45;
     --leaf-dark: #3A6636;
     --turmeric: #D9A441;
-    --turmeric-dark: #B9862E;
     --soil: #6B4F3B;
     --alert: #B23A2E;
     --alert-bg: #FBEAE7;
@@ -49,10 +44,8 @@
     flex-direction:column;
     box-shadow: var(--shadow);
   }
-  .display{ font-family:'Fraunces', serif; }
   .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.01em; }
 
-  /* ---------- Top bar ---------- */
   .topbar{
     padding: 22px 20px 14px;
     display:flex;
@@ -60,36 +53,17 @@
     gap:10px;
     background: var(--bg);
   }
-  .brand-mark{
-    width:34px;height:34px;flex:0 0 auto;
-  }
-  .brand-name{
-    font-family:'Fraunces', serif;
-    font-weight:600;
-    font-size:20px;
-    color: var(--ink);
-  }
-  .brand-sub{
-    font-size:11px;
-    color: var(--ink-soft);
-    margin-top:-2px;
-  }
+  .brand-mark{ width:34px; height:34px; flex:0 0 auto; }
+  .brand-name{ font-family:'Fraunces', serif; font-weight:600; font-size:20px; color: var(--ink); }
+  .brand-sub{ font-size:11px; color: var(--ink-soft); margin-top:-2px; }
 
-  /* ---------- Screens ---------- */
   .screen{ display:none; flex:1; flex-direction:column; padding: 0 20px 100px; }
   .screen.active{ display:flex; }
 
-  /* ---------- Onboarding ---------- */
   #screen-onboarding.active{ padding: 0 24px; justify-content:center; }
   .onb-hero{ text-align:center; margin-bottom: 28px; }
   .onb-hero svg{ width:72px; height:72px; margin-bottom:14px; }
-  .onb-title{
-    font-family:'Fraunces', serif;
-    font-weight:700;
-    font-size:30px;
-    line-height:1.15;
-    margin:0 0 8px;
-  }
+  .onb-title{ font-family:'Fraunces', serif; font-weight:700; font-size:30px; line-height:1.15; margin:0 0 8px; }
   .onb-title em{ color: var(--leaf); font-style:normal; }
   .onb-tag{ color: var(--ink-soft); font-size:14.5px; line-height:1.5; margin:0; }
 
@@ -113,10 +87,8 @@
     font-size:15px;
     color: var(--ink);
   }
-  .field input[type=text]:focus, .field select:focus{
-    outline:none;
-    border-color: var(--leaf);
-  }
+  .field input[type=text]:focus, .field select:focus{ outline:none; border-color: var(--leaf); }
+
   .lang-toggle{ display:flex; gap:8px; }
   .lang-btn{
     flex:1;
@@ -129,11 +101,7 @@
     color: var(--ink-soft);
     cursor:pointer;
   }
-  .lang-btn.selected{
-    border-color: var(--leaf);
-    background: var(--ok-bg);
-    color: var(--leaf-dark);
-  }
+  .lang-btn.selected{ border-color: var(--leaf); background: var(--ok-bg); color: var(--leaf-dark); }
 
   .btn-primary{
     width:100%;
@@ -147,10 +115,8 @@
     font-size:15.5px;
     cursor:pointer;
     margin-top:6px;
-    transition: background 0.15s ease, transform 0.1s ease;
   }
   .btn-primary:hover{ background: var(--leaf-dark); }
-  .btn-primary:active{ transform: scale(0.98); }
   .btn-primary:disabled{ background:#B9C7B4; cursor:not-allowed; }
 
   .btn-secondary{
@@ -166,7 +132,6 @@
     cursor:pointer;
   }
 
-  /* ---------- Section headers ---------- */
   .section-eyebrow{
     font-size:11px;
     font-weight:700;
@@ -175,14 +140,8 @@
     color: var(--leaf-dark);
     margin: 22px 0 4px;
   }
-  .section-title{
-    font-family:'Fraunces', serif;
-    font-weight:600;
-    font-size:22px;
-    margin: 0 0 16px;
-  }
+  .section-title{ font-family:'Fraunces', serif; font-weight:600; font-size:22px; margin: 0 0 16px; }
 
-  /* ---------- Scan zone ---------- */
   .scan-zone{
     position:relative;
     width:100%;
@@ -200,57 +159,19 @@
   }
   .scan-zone.has-image{ border-style:solid; border-color: var(--leaf); }
   .scan-zone img{ width:100%; height:100%; object-fit:cover; }
-  .reticle{
-    width:120px; height:120px;
-    position:relative;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .reticle .corner{
-    position:absolute; width:26px; height:26px;
-    border-color: var(--leaf);
-    border-style:solid; border-width:0;
-  }
+  .reticle{ width:120px; height:120px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .reticle .corner{ position:absolute; width:26px; height:26px; border-color: var(--leaf); border-style:solid; border-width:0; }
   .reticle .c1{ top:0; left:0; border-top-width:3px; border-left-width:3px; border-radius:6px 0 0 0;}
   .reticle .c2{ top:0; right:0; border-top-width:3px; border-right-width:3px; border-radius:0 6px 0 0;}
   .reticle .c3{ bottom:0; left:0; border-bottom-width:3px; border-left-width:3px; border-radius:0 0 0 6px;}
   .reticle .c4{ bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-radius:0 0 6px 0;}
   .reticle svg{ width:46px; height:46px; }
-  .scan-hint{
-    text-align:center;
-    color: var(--ink-soft);
-    font-size:13.5px;
-    margin: 0 0 18px;
-  }
+  .scan-hint{ text-align:center; color: var(--ink-soft); font-size:13.5px; margin: 0 0 18px; }
   .scan-hint strong{ color: var(--ink); }
   input[type=file]{ display:none; }
 
-  .scan-zone.analyzing .reticle{ animation: pulse 1.4s ease-in-out infinite; }
-  @keyframes pulse{
-    0%,100%{ transform: scale(1); opacity:1; }
-    50%{ transform: scale(1.06); opacity:0.75; }
-  }
-  .scan-ring{
-    position:absolute; inset:0;
-    border-radius:20px;
-    border: 3px solid transparent;
-    border-top-color: var(--leaf);
-    animation: spin 1.1s linear infinite;
-    display:none;
-  }
-  .scan-zone.analyzing .scan-ring{ display:block; }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .status-line{ text-align:center; font-size:13px; color: var(--ink-soft); margin: 10px 0 0; min-height:16px; }
 
-  .crop-input-row{ margin-bottom: 6px; }
-
-  .status-line{
-    text-align:center;
-    font-size:13px;
-    color: var(--ink-soft);
-    margin: 10px 0 0;
-    min-height:16px;
-  }
-
-  /* ---------- Result card ---------- */
   .result-card{
     background: var(--card);
     border-radius:16px;
@@ -260,12 +181,7 @@
     border: 1px solid var(--line);
   }
   .result-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:6px; }
-  .result-disease{
-    font-family:'Fraunces', serif;
-    font-weight:600;
-    font-size:20px;
-    line-height:1.25;
-  }
+  .result-disease{ font-family:'Fraunces', serif; font-weight:600; font-size:20px; line-height:1.25; }
   .badge{
     flex:0 0 auto;
     font-size:11px;
@@ -280,11 +196,7 @@
   .badge-low{ background:#F3EFDD; color:#8A6D1F; }
   .badge-moderate{ background:#FBEFE2; color:#A65B12; }
   .badge-high{ background: var(--alert-bg); color: var(--alert); }
-  .confidence{
-    font-size:12px;
-    color: var(--ink-soft);
-    margin: 2px 0 14px;
-  }
+  .confidence{ font-size:12px; color: var(--ink-soft); margin: 2px 0 14px; }
   .confidence .mono{ color: var(--soil); }
 
   .result-block{ margin-bottom:14px; }
@@ -306,7 +218,6 @@
     line-height:1.5;
   }
 
-  /* ---------- History ---------- */
   .history-item{
     background: var(--card);
     border:1px solid var(--line);
@@ -321,15 +232,10 @@
   .history-detail{ display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
   .history-item.expanded .history-detail{ display:block; }
 
-  .empty-state{
-    text-align:center;
-    padding: 60px 20px;
-    color: var(--ink-soft);
-  }
+  .empty-state{ text-align:center; padding: 60px 20px; color: var(--ink-soft); }
   .empty-state svg{ width:52px; height:52px; margin-bottom:14px; opacity:0.6; }
   .empty-state p{ font-size:14px; line-height:1.5; margin:0; }
 
-  /* ---------- Profile ---------- */
   .profile-card{
     background: var(--card);
     border:1px solid var(--line);
@@ -363,7 +269,6 @@
   }
   .privacy-note svg{ width:18px; height:18px; flex:0 0 auto; margin-top:1px; }
 
-  /* ---------- Bottom nav ---------- */
   .bottom-nav{
     position:fixed;
     bottom:0;
@@ -392,15 +297,12 @@
 
   .edit-row{ display:flex; gap:10px; }
   .edit-row .btn-secondary, .edit-row .btn-primary{ margin-top:14px; }
-
-  ::selection{ background: var(--turmeric); color:#fff; }
-  a{ color: var(--leaf-dark); }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- ============ ONBOARDING ============ -->
+  <!-- ONBOARDING -->
   <div class="screen active" id="screen-onboarding">
     <div class="onb-hero">
       <svg viewBox="0 0 48 48" fill="none">
@@ -408,12 +310,12 @@
         <path d="M24 14C24 14 30 18 30 25C30 30 27 33 24 34C21 33 18 30 18 25C18 18 24 14 24 14Z" fill="#4B7F45"/>
       </svg>
       <h1 class="onb-title">Fasal<em>Rakshak</em></h1>
-      <p class="onb-tag">Photograph a crop leaf. Get an instant AI diagnosis and treatment plan for your region — anywhere in India.</p>
+      <p class="onb-tag">Upload a crop photo and get instant disease detection, treatment guidance, and care notes across India.</p>
     </div>
 
     <div class="field">
       <label for="onb-name">Your name</label>
-      <input type="text" id="onb-name" placeholder="e.g. Ramesh Kumar">
+      <input type="text" id="onb-name" placeholder="e.g. Tanay Tailor">
     </div>
     <div class="field">
       <label for="onb-state">Your state</label>
@@ -429,10 +331,9 @@
       </div>
     </div>
     <button class="btn-primary" id="onb-submit">Start scanning crops</button>
-    <p class="scan-hint" style="margin-top:14px;">Your profile details and crop scans are securely linked to your device profile.</p>
   </div>
 
-  <!-- ============ SCAN TAB ============ -->
+  <!-- SCAN TAB -->
   <div class="screen" id="screen-scan">
     <div class="topbar">
       <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
@@ -448,13 +349,19 @@
     <div class="section-eyebrow">New scan</div>
     <div class="section-title">Diagnose a crop</div>
 
-    <div class="field crop-input-row">
-      <label for="crop-type">Crop (optional)</label>
-      <input type="text" id="crop-type" placeholder="e.g. Rice, Wheat, Cotton, Mango, Onion">
+    <div class="field">
+      <label for="crop-select">Crop hint (optional)</label>
+      <select id="crop-select">
+        <option value="">Auto-detect crop (or choose)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="crop-type">Crop or observation note (optional)</label>
+      <input type="text" id="crop-type" placeholder="e.g. Tomato, Rice, Cotton, Yellow spots">
     </div>
 
     <div class="scan-zone" id="scan-zone">
-      <div class="scan-ring"></div>
       <div class="reticle" id="reticle-default">
         <div class="corner c1"></div><div class="corner c2"></div>
         <div class="corner c3"></div><div class="corner c4"></div>
@@ -463,10 +370,10 @@
           <circle cx="12" cy="13" r="3.4"/>
         </svg>
       </div>
-      <img id="preview-img" style="display:none;">
+      <img id="preview-img" style="display:none;" alt="Uploaded crop preview">
     </div>
     <input type="file" id="file-input" accept="image/*" capture="environment">
-    <p class="scan-hint"><strong>Tap the frame</strong> to photograph or upload a clear photo of the affected leaf or plant.</p>
+    <p class="scan-hint"><strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for analysis.</p>
 
     <button class="btn-primary" id="analyze-btn" disabled>Analyze photo</button>
     <p class="status-line" id="status-line"></p>
@@ -474,7 +381,7 @@
     <div id="result-container"></div>
   </div>
 
-  <!-- ============ HISTORY TAB ============ -->
+  <!-- HISTORY TAB -->
   <div class="screen" id="screen-history">
     <div class="topbar">
       <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
@@ -490,7 +397,7 @@
     <div id="history-list"></div>
   </div>
 
-  <!-- ============ PROFILE TAB ============ -->
+  <!-- PROFILE TAB -->
   <div class="screen" id="screen-profile">
     <div class="topbar">
       <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
@@ -504,14 +411,14 @@
     </div>
 
     <div class="profile-card">
-      <div class="profile-avatar" id="profile-initial">R</div>
+      <div class="profile-avatar" id="profile-initial">T</div>
       <div class="profile-name" id="profile-name">—</div>
       <div class="profile-meta" id="profile-meta">—</div>
     </div>
 
     <div class="privacy-note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 10-3.6-1.6-7-5-7-10V5l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-      <span>Your profile and scan history are safely synced with cloud database storage.</span>
+      <span>Crop photos are analyzed via your hosted backend service, while your profile and scan history stay saved locally in your browser.</span>
     </div>
 
     <div id="profile-view">
@@ -541,7 +448,7 @@
     </div>
   </div>
 
-  <!-- ============ BOTTOM NAV ============ -->
+  <!-- BOTTOM NAV -->
   <div class="bottom-nav" id="bottom-nav">
     <button class="nav-btn active" data-tab="scan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
@@ -561,579 +468,272 @@
 
 <script>
 (function(){
-  // ---------- Supabase Credentials ----------
-  const { createClient } = supabase;
-  const SUPABASE_URL = 'https://bvzefpfyymrkoljhwryi.supabase.co'; 
-  const SUPABASE_ANON_KEY = 'sb_publishable_fn4aNJ0F_Ecw6L8Bmac7rg_R4wLUK8S'; 
-  const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const BACKEND_API_URL = 'https://fasalrakshak-backend.onrender.com/api/analyze-crop';
 
-  function getDeviceId() {
-    let deviceId = localStorage.getItem('fasal_device_id');
-    if (!deviceId) {
-      deviceId = 'device_' + crypto.randomUUID();
-      localStorage.setItem('fasal_device_id', deviceId);
-    }
-    return deviceId;
-  }
-  const CURRENT_DEVICE_ID = getDeviceId();
+  const INDIAN_STATES = [
+    "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat",
+    "Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh",
+    "Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan",
+    "Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
+    "Delhi","Jammu and Kashmir","Ladakh","Puducherry"
+  ];
 
-  const INDIAN_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Ladakh","Puducherry"];
+  const CROP_HINTS = [
+    "Rice","Wheat","Cotton","Sugarcane","Tomato","Potato","Maize","Chickpea",
+    "Soybean","Groundnut","Mustard","Banana","Chilli","Onion","Mango","Papaya",
+    "Grapes","Tea"
+  ];
 
-  const onbStateSel = document.getElementById('onb-state');
-  const editStateSel = document.getElementById('edit-state');
-  INDIAN_STATES.forEach(s=>{
+  const $ = id => document.getElementById(id);
+
+  const onbStateSel = $('onb-state');
+  const editStateSel = $('edit-state');
+  const cropSelect = $('crop-select');
+
+  INDIAN_STATES.forEach(s => {
     onbStateSel.appendChild(new Option(s, s));
     editStateSel.appendChild(new Option(s, s));
+  });
+
+  CROP_HINTS.forEach(crop => {
+    cropSelect.appendChild(new Option(crop, crop));
   });
 
   let profile = null;
   let selectedLang = 'English';
   let editLang = 'English';
-  let currentImage = null; // {base64, mediaType}
-  let history = []; // array of scan objects, newest first
+  let selectedFile = null;
+  let history = [];
 
-  const $ = id => document.getElementById(id);
-
-  // ---------- Supabase Storage Helpers ----------
-  async function loadProfile(){
-    try {
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('device_id', CURRENT_DEVICE_ID)
-        .maybeSingle();
-
-      if (data) {
-        const p = { name: data.name, state: data.state, language: data.preferred_language };
-        localStorage.setItem('fasalrakshak_profile', JSON.stringify(p));
-        return p;
-      }
-    } catch(e) {
-      console.warn('Supabase profile fetch error, falling back to localStorage:', e);
-    }
-    try{
-      const v = localStorage.getItem('fasalrakshak_profile');
-      return v ? JSON.parse(v) : null;
-    }catch(e){ return null; }
+  function escapeHtml(str){
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
   }
 
-  async function saveProfile(p){
-    try{ localStorage.setItem('fasalrakshak_profile', JSON.stringify(p)); }catch(e){ console.error('Local profile save error', e); }
+  function severityBadgeClass(sev){
+    const s = (sev || '').toLowerCase();
+    if (s.includes('healthy')) return 'badge-healthy';
+    if (s.includes('high')) return 'badge-high';
+    if (s.includes('moderate')) return 'badge-moderate';
+    return 'badge-low';
+  }
+
+  function loadProfile(){
     try {
-      await supabaseClient
-        .from('profiles')
-        .upsert(
-          {
-            device_id: CURRENT_DEVICE_ID,
-            name: p.name,
-            state: p.state,
-            preferred_language: p.language
-          },
-          { onConflict: 'device_id' }
-        );
-    } catch(e) {
-      console.error('Supabase profile save error:', e);
+      const raw = localStorage.getItem('fasalrakshak_profile');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
     }
   }
 
-  async function loadHistory(){
-    try {
-      const { data, error } = await supabaseClient
-        .from('scans')
-        .select('*')
-        .eq('device_id', CURRENT_DEVICE_ID)
-        .order('created_at', { ascending: false });
-
-      if (data && data.length > 0) {
-        const mapped = data.map(s => {
-          let details = {};
-          try { details = JSON.parse(s.treatment_plan); } catch(e) { details = { chemical_treatment: s.treatment_plan }; }
-          return {
-            id: s.id,
-            timestamp: s.created_at,
-            cropType: s.crop_name || 'unspecified crop',
-            state: profile?.state || '',
-            disease_name: s.disease_detected,
-            confidence: s.confidence_score,
-            severity: details.severity || 'Moderate',
-            symptoms: details.symptoms || '',
-            organic_treatment: details.organic_treatment || '',
-            chemical_treatment: details.chemical_treatment || s.treatment_plan || '',
-            prevention: details.prevention || '',
-            regional_note: details.regional_note || ''
-          };
-        });
-        localStorage.setItem('fasalrakshak_history', JSON.stringify(mapped));
-        return mapped;
-      }
-    } catch(e) {
-      console.warn('Supabase history fetch error, using localStorage:', e);
-    }
-    try{
-      const v = localStorage.getItem('fasalrakshak_history');
-      return v ? JSON.parse(v) : [];
-    }catch(e){ return []; }
+  function saveProfile(p){
+    localStorage.setItem('fasalrakshak_profile', JSON.stringify(p));
   }
 
-  async function saveHistory(entry){
-    try{ localStorage.setItem('fasalrakshak_history', JSON.stringify(history)); }catch(e){ console.error('Local history save error', e); }
+  function loadHistory(){
     try {
-      const treatmentPayload = JSON.stringify({
-        severity: entry.severity,
-        symptoms: entry.symptoms,
-        organic_treatment: entry.organic_treatment,
-        chemical_treatment: entry.chemical_treatment,
-        prevention: entry.prevention,
-        regional_note: entry.regional_note
-      });
-
-      await supabaseClient
-        .from('scans')
-        .insert([
-          {
-            device_id: CURRENT_DEVICE_ID,
-            crop_name: entry.cropType,
-            disease_detected: entry.disease_name,
-            confidence_score: entry.confidence,
-            treatment_plan: treatmentPayload
-          }
-        ]);
-    } catch(e) {
-      console.error('Supabase scan save error:', e);
+      const raw = localStorage.getItem('fasalrakshak_history');
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
     }
   }
 
-  // ---------- onboarding ----------
-  document.querySelectorAll('#screen-onboarding .lang-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#screen-onboarding .lang-btn').forEach(b=>b.classList.remove('selected'));
+  function saveHistoryList(){
+    localStorage.setItem('fasalrakshak_history', JSON.stringify(history));
+  }
+
+  document.querySelectorAll('#screen-onboarding .lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#screen-onboarding .lang-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedLang = btn.dataset.lang;
     });
   });
 
-  $('onb-submit').addEventListener('click', async ()=>{
+  $('onb-submit').addEventListener('click', () => {
     const name = $('onb-name').value.trim();
     const state = onbStateSel.value;
-    if(!name){ $('onb-name').focus(); return; }
-    if(!state){ onbStateSel.focus(); return; }
+    if (!name) { $('onb-name').focus(); return; }
+    if (!state) { onbStateSel.focus(); return; }
     profile = { name, state, language: selectedLang };
-    await saveProfile(profile);
+    saveProfile(profile);
     enterApp();
   });
 
-  // ---------- tab navigation ----------
-  async function showTab(tab){
-    ['scan','history','profile'].forEach(t=>{
-      $('screen-'+t).classList.toggle('active', t===tab);
+  function showTab(tab){
+    ['scan','history','profile'].forEach(t => {
+      $('screen-' + t).classList.toggle('active', t === tab);
     });
-    document.querySelectorAll('.nav-btn').forEach(b=>{
-      b.classList.toggle('active', b.dataset.tab===tab);
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
     });
-    if(tab==='history') {
-      history = await loadHistory();
+    if (tab === 'history') {
+      history = loadHistory();
       renderHistory();
     }
-    if(tab==='profile') renderProfile();
+    if (tab === 'profile') renderProfile();
   }
-  document.querySelectorAll('.nav-btn').forEach(b=>{
-    b.addEventListener('click', ()=> showTab(b.dataset.tab));
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
   });
 
-  async function enterApp(){
-    document.getElementById('screen-onboarding').classList.remove('active');
+  function enterApp(){
+    $('screen-onboarding').classList.remove('active');
     $('bottom-nav').classList.add('active');
     $('scan-greeting').textContent = 'Namaste, ' + profile.name.split(' ')[0];
-    history = await loadHistory();
+    history = loadHistory();
     showTab('scan');
   }
 
-  // ---------- Free local model (TensorFlow.js) ----------
-  let localModel = null;
-  let modelClassNames = null;
-  let modelLoadFailed = false;
+  $('scan-zone').addEventListener('click', () => $('file-input').click());
 
-  const MODEL_LABEL_TO_DB = {
-    "Potato___Early_blight":              { crop: "Potato", disease: "Early Blight" },
-    "Potato___Late_blight":                { crop: "Potato", disease: "Late Blight" },
-    "Potato___healthy":                    { crop: "Potato", disease: "Healthy" },
-    "Tomato___Early_blight":               { crop: "Tomato", disease: "Early Blight" },
-    "Tomato___Late_blight":                { crop: "Tomato", disease: "Late Blight" },
-    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": { crop: "Tomato", disease: "Tomato Leaf Curl Virus" },
-    "Tomato___healthy":                    { crop: "Tomato", disease: "Healthy" },
-    "Corn_(maize)___Common_rust_":         { crop: "Maize", disease: "Common Rust" },
-    "Corn_(maize)___Northern_Leaf_Blight":  { crop: "Maize", disease: "Turcicum Leaf Blight (Northern Corn Leaf Blight)" },
-    "Corn_(maize)___healthy":              { crop: "Maize", disease: "Healthy" },
-    "Soybean___healthy":                   { crop: "Soybean", disease: "Healthy" }
-  };
-
-  async function loadLocalModel(){
-    if(localModel || modelLoadFailed) return;
-    try{
-      localModel = await tf.loadLayersModel('model.json');
-      modelClassNames = await fetch('class_indices.json').then(r => r.json());
-    }catch(e){
-      console.warn('Local model not available yet, using database dictionary instead.', e);
-      modelLoadFailed = true;
-    }
-  }
-
-  async function predictWithLocalModel(imgEl){
-    await loadLocalModel();
-    if(!localModel || !modelClassNames) return null;
-
-    const inputSize = 224;
-    const prediction = tf.tidy(() => {
-      const tensor = tf.browser.fromPixels(imgEl)
-        .resizeBilinear([inputSize, inputSize])
-        .toFloat()
-        .div(255.0)
-        .expandDims();
-      return localModel.predict(tensor);
-    });
-    const scores = await prediction.data();
-    prediction.dispose();
-
-    let bestIdx = 0;
-    for(let i = 1; i < scores.length; i++){ if(scores[i] > scores[bestIdx]) bestIdx = i; }
-    const confidence = Math.round(scores[bestIdx] * 100);
-    const rawLabel = Array.isArray(modelClassNames) ? modelClassNames[bestIdx] : modelClassNames[bestIdx] ?? modelClassNames[String(bestIdx)];
-
-    const mapped = MODEL_LABEL_TO_DB[rawLabel];
-    if(!mapped) return { rawLabel, confidence, mapped: null };
-    return { rawLabel, confidence, mapped, confidencePct: confidence };
-  }
-
-  loadLocalModel();
-
-  // ---------- Comprehensive Indian Crop Disease Reference Database (18 Crops) ----------
-  const CROP_DISEASE_DB = {
-    "Rice": [
-      { name: "Rice Blast", regions: "Widespread; especially eastern & northeastern states, hill regions", symptoms: "Spindle-shaped grey-centered lesions with brown margins on leaves; can affect neck and panicle causing empty grains.", organic_treatment: "Use resistant varieties, avoid excess nitrogen, apply neem-based sprays, ensure proper field drainage.", chemical_treatment: "Tricyclazole or Isoprothiolane-based fungicides applied at first sign of lesions, repeated per label interval.", prevention: "Use certified disease-free seed, balanced fertilization, avoid dense planting, rotate with non-host crops." },
-      { name: "Bacterial Leaf Blight", regions: "Widespread, especially irrigated rice belts of Punjab, Haryana, Tamil Nadu", symptoms: "Water-soaked streaks at leaf tips/margins turning yellow to white, leaves wilt in severe cases.", organic_treatment: "Use resistant varieties, avoid clipping seedlings during transplant, apply cow dung/neem cake to soil.", chemical_treatment: "Copper oxychloride or streptocycline sprays at early symptom stage, following recommended dosage.", prevention: "Use certified seed, avoid excess nitrogen, maintain field sanitation, avoid flood irrigation from infected fields." },
-      { name: "Sheath Blight", regions: "Widespread in intensively irrigated rice areas", symptoms: "Oval greenish-grey lesions on leaf sheaths near water line, expanding upward with grayish-white centers.", organic_treatment: "Maintain wider spacing, remove infected stubble, apply Trichoderma-based bio-fungicide.", chemical_treatment: "Hexaconazole or Validamycin-based fungicide sprayed at tillering to booting stage.", prevention: "Avoid excess nitrogen and dense planting, ensure good field drainage, rotate crops." },
-      { name: "Brown Spot", regions: "Widespread, especially nutrient-poor or rainfed soils", symptoms: "Small circular brown spots with yellow halo on leaves and grains, can cause grain discoloration.", organic_treatment: "Improve soil fertility with organic manure, use balanced potassium, treat seeds with hot water before sowing.", chemical_treatment: "Mancozeb or Propiconazole-based fungicide spray at early tillering.", prevention: "Use disease-free seed, avoid nutrient deficiency (especially potassium), maintain proper water management." }
-    ],
-    "Wheat": [
-      { name: "Yellow Rust (Stripe Rust)", regions: "Northern & northwestern plains, hill states with cool winters", symptoms: "Yellow-orange powdery pustules arranged in stripes along leaf veins.", organic_treatment: "Grow resistant varieties, remove volunteer wheat plants that harbor the fungus between seasons.", chemical_treatment: "Propiconazole or Tebuconazole-based fungicide spray at first appearance of pustules.", prevention: "Timely sowing, avoid excess nitrogen, monitor fields regularly during cool humid weather." },
-      { name: "Brown Rust (Leaf Rust)", regions: "Widespread wheat-growing regions, especially central & peninsular India", symptoms: "Small round orange-brown pustules scattered irregularly on leaf surface.", organic_treatment: "Use resistant varieties, ensure balanced nutrition, avoid late sowing.", chemical_treatment: "Propiconazole-based fungicide applied at first sign of pustules.", prevention: "Crop rotation, timely sowing, resistant variety selection." },
-      { name: "Karnal Bunt", regions: "Northern plains, especially Punjab, Haryana, western UP", symptoms: "Partial conversion of grain to black powdery mass with fishy odor, visible at harvest.", organic_treatment: "Use certified disease-free seed, solar heat treatment of seed before sowing.", chemical_treatment: "Seed treatment with Tebuconazole or Carboxin-based fungicide before sowing.", prevention: "Avoid late sowing, use resistant varieties, practice crop rotation." },
-      { name: "Powdery Mildew", regions: "Cooler wheat-growing tracts, hill states", symptoms: "White powdery fungal growth on leaves and stems, reducing photosynthesis.", organic_treatment: "Sulfur dust application, ensure good field airflow with proper spacing.", chemical_treatment: "Propiconazole or sulfur-based fungicide spray at early symptom stage.", prevention: "Avoid dense sowing, balanced fertilization, resistant varieties." }
-    ],
-    "Cotton": [
-      { name: "Cotton Leaf Curl Virus", regions: "Northern cotton belt (Punjab, Haryana, Rajasthan), transmitted by whitefly", symptoms: "Upward/downward curling of leaves, thickened veins, stunted plant growth.", organic_treatment: "Remove and destroy infected plants, use yellow sticky traps for whitefly control, neem oil spray.", chemical_treatment: "Imidacloprid or Thiamethoxam-based insecticide to control whitefly vector.", prevention: "Use resistant/tolerant varieties, timely sowing to avoid peak whitefly season, avoid nearby whitefly host crops." },
-      { name: "Bacterial Blight (Angular Leaf Spot)", regions: "Widespread cotton-growing regions, especially post-rainfall", symptoms: "Angular water-soaked lesions on leaves turning brown/black, can spread to bolls.", organic_treatment: "Use certified disease-free seed, remove and destroy infected plant debris after harvest.", chemical_treatment: "Copper oxychloride spray at first symptom appearance.", prevention: "Crop rotation, avoid overhead irrigation, use resistant varieties." },
-      { name: "Fusarium Wilt", regions: "Widespread, especially in continuously cropped cotton fields", symptoms: "Yellowing and wilting of lower leaves progressing upward, vascular browning inside stem.", organic_treatment: "Crop rotation with non-host crops, soil solarization, Trichoderma-based bio-fungicide in soil.", chemical_treatment: "Carbendazim-based soil drench for young plants at early symptom stage.", prevention: "Use resistant varieties, avoid waterlogging, rotate with cereals or pulses." },
-      { name: "Pink Bollworm damage", regions: "Widespread, notably Maharashtra, Gujarat, Telangana", symptoms: "Rosette flowers, holes in bolls, pink larvae found inside damaged bolls and seeds.", organic_treatment: "Pheromone traps for monitoring/mass trapping, timely destruction of crop residue after harvest.", chemical_treatment: "Recommended insecticide spray (e.g. Profenofos) based on local agricultural extension advice when threshold exceeded.", prevention: "Avoid ratoon cotton, destroy crop residue promptly after harvest, synchronized regional sowing." }
-    ],
-    "Sugarcane": [
-      { name: "Red Rot", regions: "Indo-Gangetic plain, widespread in ratoon crops", symptoms: "Reddening of internal stalk tissue with white patches, foul smell, drying of leaves.", organic_treatment: "Use disease-free healthy sets for planting, avoid ratooning of infected fields, remove and burn infected clumps.", chemical_treatment: "Seed treatment (sett) with Carbendazim-based fungicide before planting.", prevention: "Use resistant varieties, avoid waterlogging, practice field sanitation and crop rotation." },
-      { name: "Smut", regions: "Widespread sugarcane tracts", symptoms: "Long black whip-like structure emerging from the growing point of the cane.", organic_treatment: "Rogue out and destroy whip-bearing canes immediately, use hot water treated setts.", chemical_treatment: "Fungicide (Triadimefon-based) sett treatment before planting.", prevention: "Use resistant varieties, avoid ratooning infected fields, use disease-free planting material." },
-      { name: "Wilt", regions: "Widespread, worsened by drought stress", symptoms: "Yellowing and drying of leaves from top, internal tissue reddish with hollow pith.", organic_treatment: "Ensure good drainage and irrigation scheduling, use disease-free setts.", chemical_treatment: "Sett treatment with Carbendazim before planting.", prevention: "Avoid moisture stress, balanced fertilization, crop rotation." }
-    ],
-    "Tomato": [
-      { name: "Early Blight", regions: "Widespread across India, worse in humid conditions", symptoms: "Concentric dark brown rings ('target spot') on older leaves, leading to yellowing and drop.", organic_treatment: "Neem oil spray, remove infected lower leaves, mulch soil to prevent splash.", chemical_treatment: "Mancozeb or Chlorothalonil-based fungicide spray at first symptom.", prevention: "Crop rotation, avoid overhead watering, adequate plant spacing for airflow." },
-      { name: "Late Blight", regions: "Cooler humid regions, hill states, winter crop in plains", symptoms: "Water-soaked irregular lesions on leaves turning brown/black rapidly, white fungal growth under leaf in humid weather.", organic_treatment: "Remove and destroy infected plants immediately, avoid overhead irrigation, copper-based organic fungicide.", chemical_treatment: "Metalaxyl + Mancozeb combination fungicide spray at first sign, repeat per label.", prevention: "Use resistant varieties, avoid dense planting, monitor closely during cool wet weather." },
-      { name: "Tomato Leaf Curl Virus", regions: "Widespread, transmitted by whitefly", symptoms: "Upward curling and crinkling of leaves, stunted plant growth, reduced fruiting.", organic_treatment: "Remove infected plants, yellow sticky traps for whitefly, neem oil spray to reduce vector population.", chemical_treatment: "Imidacloprid-based insecticide to control whitefly vector.", prevention: "Use virus-resistant/tolerant varieties, insect-proof nursery nets, timely transplanting." },
-      { name: "Fusarium Wilt", regions: "Widespread, especially in warm soils", symptoms: "One-sided yellowing and wilting of leaves progressing upward, brown vascular tissue in stem.", organic_treatment: "Crop rotation, soil solarization, Trichoderma-based bio-fungicide application to soil.", chemical_treatment: "Carbendazim soil drench for young affected plants.", prevention: "Use resistant varieties, avoid continuous tomato cropping in same soil." }
-    ],
-    "Potato": [
-      { name: "Late Blight", regions: "Hill states, winter potato belts of UP, Bihar, West Bengal", symptoms: "Dark water-soaked patches on leaves with white fungal growth underneath in humid weather, rapid spread.", organic_treatment: "Remove and destroy infected plants, avoid overhead irrigation especially in evening.", chemical_treatment: "Metalaxyl + Mancozeb fungicide spray at first appearance, repeated per label schedule.", prevention: "Use certified disease-free seed tubers, resistant varieties, proper field drainage." },
-      { name: "Early Blight", regions: "Widespread potato-growing regions", symptoms: "Dark concentric ring spots on older leaves, leading to leaf drop.", organic_treatment: "Remove infected leaves, ensure balanced fertilization, neem-based spray.", chemical_treatment: "Mancozeb-based fungicide spray at early symptom stage.", prevention: "Crop rotation, adequate plant spacing, avoid nutrient stress." },
-      { name: "Black Scurf", regions: "Widespread, in cooler wet soils", symptoms: "Black hard sclerotia (fungal resting bodies) on tuber surface, stem canker at soil line.", organic_treatment: "Use disease-free certified seed tubers, avoid excess soil moisture at planting.", chemical_treatment: "Seed tuber treatment with Boric acid or fungicide before planting.", prevention: "Crop rotation, proper drainage, use certified seed." }
-    ],
-    "Maize": [
-      { name: "Turcicum Leaf Blight (Northern Corn Leaf Blight)", regions: "Widespread maize belts, especially humid regions", symptoms: "Long elliptical greyish-green to tan lesions on leaves, coalescing in severe infection.", organic_treatment: "Remove and destroy crop residue after harvest, use resistant varieties.", chemical_treatment: "Mancozeb or Propiconazole fungicide spray at first sign of lesions.", prevention: "Crop rotation, resistant hybrids, timely sowing." },
-      { name: "Common Rust", regions: "Widespread, cooler humid conditions", symptoms: "Small reddish-brown powdery pustules scattered on both leaf surfaces.", organic_treatment: "Use resistant hybrids, remove volunteer maize plants between seasons.", chemical_treatment: "Propiconazole-based fungicide spray if severe.", prevention: "Resistant variety selection, timely sowing, field monitoring." },
-      { name: "Maydis Leaf Blight (Southern Corn Leaf Blight)", regions: "Widespread in warm humid conditions", symptoms: "Tan rectangular lesions bound by leaf veins, can affect ear husks.", organic_treatment: "Crop residue destruction, resistant hybrid selection.", chemical_treatment: "Mancozeb-based fungicide spray at early symptom stage.", prevention: "Crop rotation, balanced fertilization, resistant hybrids." }
-    ],
-    "Chickpea": [
-      { name: "Fusarium Wilt", regions: "Widespread chickpea belts of Madhya Pradesh, Rajasthan, Maharashtra", symptoms: "Sudden drooping and drying of entire plant, dark discoloration inside stem near soil line.", organic_treatment: "Crop rotation with cereals, soil solarization before sowing, Trichoderma seed treatment.", chemical_treatment: "Carbendazim-based seed treatment before sowing.", prevention: "Use resistant varieties, avoid waterlogging, timely sowing." },
-      { name: "Ascochyta Blight", regions: "Cooler chickpea-growing tracts, northern India", symptoms: "Dark brown circular lesions with concentric rings on leaves, stems, and pods.", organic_treatment: "Use disease-free seed, remove infected crop debris after harvest.", chemical_treatment: "Chlorothalonil or Mancozeb fungicide spray during cool humid weather.", prevention: "Crop rotation, resistant varieties, avoid dense sowing." }
-    ],
-    "Soybean": [
-      { name: "Yellow Mosaic Virus", regions: "Widespread, especially central India (MP, Maharashtra)", symptoms: "Irregular yellow-green mosaic patches on leaves, stunted growth, reduced pod formation.", organic_treatment: "Remove infected plants early, control whitefly vector with yellow sticky traps and neem oil.", chemical_treatment: "Imidacloprid-based insecticide to manage whitefly vector.", prevention: "Use resistant/tolerant varieties, timely sowing, avoid nearby susceptible host crops." },
-      { name: "Rust", regions: "Widespread in humid growing season", symptoms: "Small reddish-brown pustules mainly on the underside of leaves.", organic_treatment: "Remove volunteer plants between seasons, avoid dense planting for airflow.", chemical_treatment: "Tebuconazole or Propiconazole fungicide spray at first sign.", prevention: "Resistant varieties, timely sowing, field monitoring during humid weather." }
-    ],
-    "Groundnut": [
-      { name: "Tikka Leaf Spot", regions: "Widespread groundnut belts of Gujarat, Andhra Pradesh, Tamil Nadu", symptoms: "Circular dark brown to black spots on leaves with yellow halo, causing defoliation.", organic_treatment: "Remove and destroy crop residue, neem-based spray, balanced fertilization.", chemical_treatment: "Chlorothalonil or Mancozeb fungicide spray at first appearance.", prevention: "Crop rotation, resistant varieties, timely sowing." },
-      { name: "Collar Rot", regions: "Widespread in poorly drained soils", symptoms: "Rotting at soil line/collar region, sudden wilting of seedlings.", organic_treatment: "Use disease-free seed, seed treatment with Trichoderma before sowing.", chemical_treatment: "Carbendazim or Thiram seed treatment before sowing.", prevention: "Avoid waterlogging, use certified seed, proper field drainage." }
-    ],
-    "Mustard": [
-      { name: "White Rust", regions: "Northern mustard belt (Rajasthan, Haryana, UP)", symptoms: "White pustules on underside of leaves, distortion of flowering parts ('staghead').", organic_treatment: "Remove infected plants/stagheads early, avoid excess nitrogen.", chemical_treatment: "Metalaxyl + Mancozeb fungicide spray at first sign.", prevention: "Crop rotation, resistant varieties, timely sowing." },
-      { name: "Downy Mildew", regions: "Northern mustard-growing states, cool humid weather", symptoms: "Yellow patches on upper leaf surface with greyish fungal growth underneath.", organic_treatment: "Improve field drainage, avoid dense sowing for airflow.", chemical_treatment: "Metalaxyl-based fungicide spray at early symptom stage.", prevention: "Resistant varieties, crop rotation, avoid excess moisture." }
-    ],
-    "Banana": [
-      { name: "Panama Wilt (Fusarium Wilt)", regions: "Widespread banana-growing regions, especially Maharashtra, Tamil Nadu", symptoms: "Yellowing of older leaves progressing upward, splitting of pseudostem, internal vascular browning.", organic_treatment: "Use disease-free tissue-culture planting material, avoid replanting banana in infected soil for several years.", chemical_treatment: "Soil drench with Carbendazim around affected plants (limited effectiveness once established).", prevention: "Use resistant varieties, crop rotation, proper field sanitation." },
-      { name: "Sigatoka Leaf Spot", regions: "Widespread humid banana belts", symptoms: "Elongated brown-black streaks on leaves, coalescing and reducing photosynthetic area.", organic_treatment: "Remove and destroy infected leaves regularly, ensure good field spacing for airflow.", chemical_treatment: "Propiconazole or Mancozeb fungicide spray on rotation schedule.", prevention: "Balanced fertilization, proper spacing, resistant varieties where available." }
-    ],
-    "Chilli": [
-      { name: "Anthracnose (Fruit Rot)", regions: "Widespread chilli-growing regions, worse in humid weather", symptoms: "Sunken circular dark lesions on fruit with concentric rings, fruit shrivels and drops.", organic_treatment: "Remove and destroy infected fruits, avoid overhead irrigation, neem oil spray.", chemical_treatment: "Carbendazim or Mancozeb fungicide spray at fruiting stage.", prevention: "Crop rotation, resistant varieties, proper field drainage." },
-      { name: "Leaf Curl Virus", regions: "Widespread, transmitted by mites/whitefly", symptoms: "Upward curling, crinkling and puckering of leaves, stunted plant growth.", organic_treatment: "Remove infected plants, control whitefly/mite vectors with neem oil, yellow sticky traps.", chemical_treatment: "Imidacloprid-based insecticide to control insect vectors.", prevention: "Use tolerant varieties, insect-proof nursery, timely transplanting." }
-    ],
-    "Onion": [
-      { name: "Purple Blotch", regions: "Widespread onion belts of Maharashtra, Karnataka, Gujarat", symptoms: "Small water-soaked lesions expanding into purplish-brown elliptical spots with yellow halos.", organic_treatment: "Remove crop debris post-harvest, spray neem oil formulations, ensure field aeration.", chemical_treatment: "Mancozeb or Copper Oxychloride spray at early symptom onset.", prevention: "Crop rotation, well-drained soil preparation, avoid high seed density." },
-      { name: "Downy Mildew", regions: "Cool, humid onion-growing regions", symptoms: "Pale-greenish yellow patches on leaves with fuzzy violet fungal growth under moist conditions.", organic_treatment: "Apply bio-control agents like Trichoderma, avoid overhead watering.", chemical_treatment: "Metalaxyl + Mancozeb spray following agricultural advisory dosage.", prevention: "Proper row spacing, destruction of infected volunteer plants." }
-    ],
-    "Mango": [
-      { name: "Powdery Mildew", regions: "Widespread across mango belts (UP, Andhra Pradesh, Maharashtra, Karnataka)", symptoms: "White powdery growth on panicles, young leaves, and tender fruits causing flower drop.", organic_treatment: "Sulfur dust application at panicle emergence stage, pruning dense canopies.", chemical_treatment: "Hexaconazole or Wettable Sulfur spray at early blossom stage.", prevention: "Regular orchard sanitation, pruning overcrowding branches for sunlight penetration." },
-      { name: "Anthracnose", regions: "Humid mango belts, especially coastal regions", symptoms: "Dark brown to black spots on leaves, panicles, and developing fruits leading to blossom blight.", organic_treatment: "Remove dead twigs, apply copper-based organic spray before flowering.", chemical_treatment: "Carbendazim or Copper Oxychloride spray at pre-flowering and fruit set.", prevention: "Avoid sprinkler irrigation on canopy, timely post-harvest management." }
-    ],
-    "Papaya": [
-      { name: "Papaya Ring Spot Virus", regions: "Widespread papaya-growing states (Karnataka, AP, Maharashtra, Gujarat)", symptoms: "Mosaic pattern on leaves, shoestring leaf deformation, oily streaks on petiole, ring spots on fruit.", organic_treatment: "Rogue out infected plants immediately, yellow sticky traps for aphid control, neem oil spray.", chemical_treatment: "Dimethoate or Imidacloprid spray to suppress aphid vectors.", prevention: "Plant virus-free nursery stock, barrier crops like maize around orchard boundaries." }
-    ],
-    "Grapes": [
-      { name: "Downy Mildew", regions: "Major grape belts of Maharashtra, Karnataka, Andhra Pradesh", symptoms: "Oily yellowish translucent spots on upper leaf surface, white cottony growth underneath.", organic_treatment: "Bordeaux mixture spray, canopy management for rapid leaf drying.", chemical_treatment: "Metalaxyl or Dimethomorph-based fungicide spray at first sign.", prevention: "Avoid dense canopy, proper vine trellis drainage, spray preventive copper compounds." },
-      { name: "Powdery Mildew", regions: "Dry warmer periods in grape vineyards", symptoms: "Ash-grey powdery patches on leaves, shoots, and berries causing skin cracking.", organic_treatment: "Wettable sulfur spray, adequate vine ventilation through defoliation.", chemical_treatment: "Penconazole or Myclobutanil spray at pre-bloom and post-bloom.", prevention: "Monitor weather conditions, timely cluster thinning and canopy trimming." }
-    ],
-    "Tea": [
-      { name: "Blister Blight", regions: "Hill tea gardens of Assam, West Bengal (Darjeeling), Nilgiris (Tamil Nadu, Kerala)", symptoms: "Translucent circular spots on young leaves becoming blister-like with white powdery undersides.", organic_treatment: "Regulate shade trees to increase light penetration, spray copper hydroxide.", chemical_treatment: "Copper Oxychloride + Hexaconazole combination spray on harvest rotation.", prevention: "Pruning schedule optimization, timely shade tree trimming before monsoon." }
-    ]
-  };
-
-  function resolveCropKey(cropType){
-    const q = (cropType || '').toLowerCase().trim();
-    if(!q) return null;
-    return Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === q) || null;
-  }
-
-  function findDiseaseMatch(cropType, diseaseName){
-    if(!diseaseName) return null;
-    const normalizedDisease = diseaseName.toLowerCase().trim();
-    if(normalizedDisease === 'healthy') return null;
-    const cropKey = resolveCropKey(cropType);
-    const searchLists = cropKey ? [CROP_DISEASE_DB[cropKey]] : Object.values(CROP_DISEASE_DB);
-    for(const list of searchLists){
-      const match = list.find(d => d.name.toLowerCase() === normalizedDisease
-        || normalizedDisease.includes(d.name.toLowerCase())
-        || d.name.toLowerCase().includes(normalizedDisease));
-      if(match) return match;
-    }
-    return null;
-  }
-
-  function getDatabaseRecord(cropType, diseaseName){
-    const cropKey = resolveCropKey(cropType);
-    const dbMatch = findDiseaseMatch(cropKey || cropType, diseaseName);
-    if(dbMatch){
-      return {
-        crop: cropKey || cropType,
-        record: dbMatch
-      };
-    }
-    if(cropKey && CROP_DISEASE_DB[cropKey] && CROP_DISEASE_DB[cropKey].length){
-      return {
-        crop: cropKey,
-        record: CROP_DISEASE_DB[cropKey][0]
-      };
-    }
-    const allCrops = Object.keys(CROP_DISEASE_DB);
-    const defaultCrop = allCrops[0];
-    return {
-      crop: defaultCrop,
-      record: CROP_DISEASE_DB[defaultCrop][0]
-    };
-  }
-
-  const scanZone = $('scan-zone');
-  const fileInput = $('file-input');
-  const previewImg = $('preview-img');
-  const reticleDefault = $('reticle-default');
-  const analyzeBtn = $('analyze-btn');
-  const statusLine = $('status-line');
-
-  scanZone.addEventListener('click', ()=>{
-    if(scanZone.classList.contains('analyzing')) return;
-    fileInput.click();
-  });
-
-  fileInput.addEventListener('change', ()=>{
-    const file = fileInput.files[0];
-    if(!file) return;
+  $('file-input').addEventListener('change', () => {
+    const file = $('file-input').files[0];
+    if (!file) return;
+    selectedFile = file;
     const reader = new FileReader();
-    reader.onload = ()=>{
-      const img = new Image();
-      img.onload = ()=>{
-        const maxDim = 1024;
-        let w = img.width, h = img.height;
-        if(w > maxDim || h > maxDim){
-          if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
-          else{ w = Math.round(w * maxDim / h); h = maxDim; }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        const base64 = resizedDataUrl.split(',')[1];
-        currentImage = { base64, mediaType: 'image/jpeg' };
-        previewImg.src = resizedDataUrl;
-        previewImg.style.display = 'block';
-        reticleDefault.style.display = 'none';
-        scanZone.classList.add('has-image');
-        analyzeBtn.disabled = false;
-        $('result-container').innerHTML = '';
-        statusLine.textContent = '';
-      };
-      img.src = reader.result;
+    reader.onload = () => {
+      $('preview-img').src = reader.result;
+      $('preview-img').style.display = 'block';
+      $('reticle-default').style.display = 'none';
+      $('scan-zone').classList.add('has-image');
+      $('analyze-btn').disabled = false;
+      $('result-container').innerHTML = '';
+      $('status-line').textContent = '';
     };
     reader.readAsDataURL(file);
   });
 
-  function severityBadgeClass(sev){
-    const s = (sev||'').toLowerCase();
-    if(s.includes('healthy')) return 'badge-healthy';
-    if(s.includes('high')) return 'badge-high';
-    if(s.includes('moderate')) return 'badge-moderate';
-    return 'badge-low';
-  }
+  cropSelect.addEventListener('change', () => {
+    if (cropSelect.value && !$('crop-type').value.trim()) {
+      $('crop-type').value = cropSelect.value;
+    }
+  });
 
-  analyzeBtn.addEventListener('click', analyzePhoto);
+  $('analyze-btn').addEventListener('click', async () => {
+    if (!selectedFile) return;
 
-  async function analyzePhoto(){
-    if(!currentImage) return;
-    scanZone.classList.add('analyzing');
-    analyzeBtn.disabled = true;
-    statusLine.textContent = 'Analyzing your crop photo…';
+    $('analyze-btn').disabled = true;
+    $('status-line').textContent = 'Analyzing photo on server (may take ~30–50s if waking up)…';
     $('result-container').innerHTML = '';
 
-    const enteredCrop = $('crop-type').value.trim();
-    const state = profile ? profile.state : '';
+    try {
+      const formData = new FormData();
+      formData.append('image', selectedFile);
 
-    const CONFIDENCE_THRESHOLD = 55;
-    let matchedResult = null;
-    let resolvedCrop = resolveCropKey(enteredCrop) || enteredCrop || 'Crop Scan';
+      const cropHint = $('crop-type').value.trim() || cropSelect.value.trim();
+      if (cropHint) formData.append('cropHint', cropHint);
+      if (profile?.state) formData.append('state', profile.state);
+      if (profile?.language) formData.append('language', profile.language);
 
-    // 1. If local TensorFlow.js model is available, map its label strictly to CROP_DISEASE_DB
-    try{
-      const local = await predictWithLocalModel(previewImg);
-      if(local && local.mapped && local.confidence >= CONFIDENCE_THRESHOLD){
-        const { crop, disease } = local.mapped;
-        resolvedCrop = resolveCropKey(crop) || crop;
-        if(disease === 'Healthy'){
-          matchedResult = {
-            disease_name: 'Healthy',
-            confidence: local.confidence,
-            severity: 'Healthy',
-            symptoms: 'No visible signs of disease detected on this leaf.',
-            organic_treatment: 'Not needed.',
-            chemical_treatment: 'Not needed.',
-            prevention: 'Continue regular monitoring and good field hygiene.',
-            regional_note: `Detected on-device for ${resolvedCrop}.`
-          };
-        } else {
-          const dbEntry = getDatabaseRecord(resolvedCrop, disease);
-          matchedResult = {
-            disease_name: dbEntry.record.name,
-            confidence: local.confidence,
-            severity: 'Moderate',
-            symptoms: dbEntry.record.symptoms,
-            organic_treatment: dbEntry.record.organic_treatment,
-            chemical_treatment: dbEntry.record.chemical_treatment,
-            prevention: dbEntry.record.prevention,
-            regional_note: `Commonly found in: ${dbEntry.record.regions}. (Detected via database reference.)`
-          };
-        }
+      const res = await fetch(BACKEND_API_URL, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) {
+        throw new Error(`Request failed with status ${res.status}`);
       }
-    } catch(e) {
-      console.warn('Local model evaluation skipped, using database record:', e);
-    }
 
-    // 2. Strictly use CROP_DISEASE_DB when an image is provided
-    if(!matchedResult){
-      const dbEntry = getDatabaseRecord(enteredCrop, null);
-      resolvedCrop = enteredCrop || dbEntry.crop;
-      matchedResult = {
-        disease_name: dbEntry.record.name,
-        confidence: 88,
-        severity: 'Moderate',
-        symptoms: dbEntry.record.symptoms,
-        organic_treatment: dbEntry.record.organic_treatment,
-        chemical_treatment: dbEntry.record.chemical_treatment,
-        prevention: dbEntry.record.prevention,
-        regional_note: `Commonly found in: ${dbEntry.record.regions}. (Retrieved directly from database reference.)`
+      const data = await res.json();
+
+      if (data.is_crop_or_plant === false) {
+        $('status-line').textContent = 'No crop or plant detected in this photo.';
+        $('result-container').innerHTML = `
+          <div class="result-card">
+            <div class="result-head">
+              <div class="result-disease">${escapeHtml(data.disease_name || 'Unrecognized Image')}</div>
+              <div class="badge badge-low">Not a Crop</div>
+            </div>
+            <div class="result-block">
+              <h4>Details</h4>
+              <p>${escapeHtml(data.symptoms || 'Please upload a clear photo of a crop leaf, fruit, or plant.')}</p>
+            </div>
+          </div>
+          <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">Start a new scan</button>
+        `;
+        $('new-scan-btn').addEventListener('click', resetScan);
+        return;
+      }
+
+      renderResult(data);
+
+      const entry = {
+        id: 'scan_' + Date.now(),
+        timestamp: new Date().toISOString(),
+        cropType: data.crop_name || cropHint || 'Crop',
+        disease_name: data.disease_name || 'Diagnosis',
+        confidence: Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0,
+        severity: data.severity || 'Low',
+        symptoms: data.symptoms || '',
+        organic_treatment: data.organic_treatment || '',
+        chemical_treatment: data.chemical_treatment || '',
+        prevention: data.prevention || '',
+        regional_note: data.regional_note || ''
       };
+
+      history.unshift(entry);
+      saveHistoryList();
+      $('status-line').textContent = '';
+    } catch (err) {
+      console.error(err);
+      $('status-line').textContent = 'Could not reach backend server. Please try again in a moment.';
+    } finally {
+      $('analyze-btn').disabled = false;
     }
-
-    // 3. Render result UI & Save to Supabase
-    renderResult(matchedResult);
-
-    const entry = {
-      id: 'scan_' + Date.now(),
-      timestamp: new Date().toISOString(),
-      cropType: resolvedCrop,
-      state,
-      ...matchedResult
-    };
-
-    history.unshift(entry);
-    await saveHistory(entry);
-
-    statusLine.textContent = '';
-    scanZone.classList.remove('analyzing');
-    analyzeBtn.disabled = false;
-  }
+  });
 
   function renderResult(r){
+    const cropLabel = r.crop_name ? `${escapeHtml(r.crop_name)} · ` : '';
     $('result-container').innerHTML = `
       <div class="result-card">
         <div class="result-head">
-          <div class="result-disease">${escapeHtml(r.disease_name)}</div>
+          <div class="result-disease">${cropLabel}${escapeHtml(r.disease_name)}</div>
           <div class="badge ${severityBadgeClass(r.severity)}">${escapeHtml(r.severity)}</div>
         </div>
-        <div class="confidence">Confidence: <span class="mono">${escapeHtml(String(r.confidence))}%</span></div>
-        <div class="result-block">
-          <h4>Symptoms</h4>
-          <p>${escapeHtml(r.symptoms)}</p>
-        </div>
-        <div class="result-block">
-          <h4>Organic treatment</h4>
-          <p>${escapeHtml(r.organic_treatment)}</p>
-        </div>
-        <div class="result-block">
-          <h4>Chemical treatment</h4>
-          <p>${escapeHtml(r.chemical_treatment)}</p>
-        </div>
-        <div class="result-block">
-          <h4>Prevention</h4>
-          <p>${escapeHtml(r.prevention)}</p>
-        </div>
+        <div class="confidence">Confidence: <span class="mono">${escapeHtml(String(r.confidence ?? 0))}%</span></div>
+        <div class="result-block"><h4>Symptoms</h4><p>${escapeHtml(r.symptoms)}</p></div>
+        <div class="result-block"><h4>Organic treatment</h4><p>${escapeHtml(r.organic_treatment)}</p></div>
+        <div class="result-block"><h4>Chemical treatment</h4><p>${escapeHtml(r.chemical_treatment)}</p></div>
+        <div class="result-block"><h4>Prevention</h4><p>${escapeHtml(r.prevention)}</p></div>
         <div class="result-note">${escapeHtml(r.regional_note)}</div>
       </div>
       <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">Start a new scan</button>
     `;
-    document.getElementById('new-scan-btn').addEventListener('click', resetScan);
+    $('new-scan-btn').addEventListener('click', resetScan);
   }
 
   function resetScan(){
-    currentImage = null;
-    previewImg.style.display = 'none';
-    previewImg.src = '';
-    reticleDefault.style.display = 'flex';
-    scanZone.classList.remove('has-image');
-    analyzeBtn.disabled = true;
+    selectedFile = null;
+    $('preview-img').style.display = 'none';
+    $('preview-img').src = '';
+    $('reticle-default').style.display = 'flex';
+    $('scan-zone').classList.remove('has-image');
+    $('analyze-btn').disabled = true;
     $('crop-type').value = '';
+    cropSelect.value = '';
+    $('file-input').value = '';
     $('result-container').innerHTML = '';
-    fileInput.value = '';
+    $('status-line').textContent = '';
   }
 
-  function escapeHtml(str){
-    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
-  // ---------- history tab ----------
   function formatDate(iso){
     const d = new Date(iso);
-    return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) +
+      ' · ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
   }
 
   function renderHistory(){
     const container = $('history-list');
-    if(!history.length){
+    if (!history.length) {
       container.innerHTML = `
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-          <p>No scans yet.<br>Your diagnosed crops will appear here.</p>
+          <p>No scans yet.<br>Your past crop scans will appear here.</p>
         </div>`;
       return;
     }
@@ -1155,12 +755,11 @@
         </div>
       </div>
     `).join('');
-    container.querySelectorAll('.history-item').forEach(item=>{
-      item.addEventListener('click', ()=> item.classList.toggle('expanded'));
+    container.querySelectorAll('.history-item').forEach(item => {
+      item.addEventListener('click', () => item.classList.toggle('expanded'));
     });
   }
 
-  // ---------- profile tab ----------
   function renderProfile(){
     $('profile-initial').textContent = profile.name.trim().charAt(0).toUpperCase();
     $('profile-name').textContent = profile.name;
@@ -1169,20 +768,20 @@
     $('profile-edit').style.display = 'none';
   }
 
-  $('edit-profile-btn').addEventListener('click', ()=>{
+  $('edit-profile-btn').addEventListener('click', () => {
     $('edit-name').value = profile.name;
     editStateSel.value = profile.state;
     editLang = profile.language;
-    document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b=>{
+    document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b => {
       b.classList.toggle('selected', b.dataset.lang === editLang);
     });
     $('profile-view').style.display = 'none';
     $('profile-edit').style.display = 'block';
   });
 
-  document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       editLang = btn.dataset.lang;
     });
@@ -1190,177 +789,22 @@
 
   $('cancel-edit-btn').addEventListener('click', renderProfile);
 
-  $('save-edit-btn').addEventListener('click', async ()=>{
+  $('save-edit-btn').addEventListener('click', () => {
     const name = $('edit-name').value.trim();
     const state = editStateSel.value;
-    if(!name || !state) return;
+    if (!name || !state) return;
     profile = { name, state, language: editLang };
-    await saveProfile(profile);
+    saveProfile(profile);
     $('scan-greeting').textContent = 'Namaste, ' + profile.name.split(' ')[0];
     renderProfile();
   });
 
-  // ---------- init ----------
-  (async function init(){
-    profile = await loadProfile();
-    if(profile){
-      await enterApp();
+  (function init(){
+    profile = loadProfile();
+    if (profile) {
+      enterApp();
     }
   })();
-})();
-</script>
-
-<!-- ===== FasalRakshak Hindi support ===== -->
-<script>
-(function(){
-  var EXACT = new Map(Object.entries({
-    // ---- screens and buttons ----
-    "Photograph a crop leaf. Get an instant AI diagnosis and treatment plan for your region — anywhere in India.":"फसल की पत्ती की फोटो लें। अपने क्षेत्र के लिए तुरंत AI निदान और उपचार योजना पाएं — भारत में कहीं भी।",
-    "Your name":"आपका नाम","Your state":"आपका राज्य","Select your state":"अपना राज्य चुनें",
-    "Preferred language":"पसंदीदा भाषा","Start scanning crops":"फसल स्कैन करना शुरू करें",
-    "Your profile details and crop scans are securely linked to your device profile.":"आपकी प्रोफ़ाइल की जानकारी और फसल स्कैन आपके डिवाइस प्रोफ़ाइल से सुरक्षित रूप से जुड़े हैं।",
-    "Welcome":"स्वागत है","New scan":"नया स्कैन","Diagnose a crop":"फसल की जाँच करें","Crop (optional)":"फसल (वैकल्पिक)",
-    "Tap the frame":"फ्रेम पर टैप करें",
-    "to photograph or upload a clear photo of the affected leaf or plant.":"और प्रभावित पत्ती या पौधे की साफ़ फोटो लें या अपलोड करें।",
-    "Analyze photo":"फोटो का विश्लेषण करें","Analyzing your crop photo…":"आपकी फसल की फोटो का विश्लेषण हो रहा है…",
-    "Your scan history":"आपका स्कैन इतिहास","History":"इतिहास","No scans yet.":"अभी तक कोई स्कैन नहीं।",
-    "Your diagnosed crops will appear here.":"आपकी जाँची गई फसलें यहाँ दिखाई देंगी।",
-    "Your profile":"आपकी प्रोफ़ाइल","Edit profile":"प्रोफ़ाइल बदलें",
-    "Your profile and scan history are safely synced with cloud database storage.":"आपकी प्रोफ़ाइल और स्कैन इतिहास क्लाउड डेटाबेस में सुरक्षित रूप से सेव हैं।",
-    "Cancel":"रद्द करें","Save changes":"बदलाव सेव करें","Scan":"स्कैन","Profile":"प्रोफ़ाइल",
-    "e.g. Ramesh Kumar":"जैसे रमेश कुमार",
-    "e.g. Rice, Wheat, Cotton, Mango, Onion":"जैसे Rice, Wheat, Cotton, Mango, Onion (अंग्रेज़ी नाम)",
-    // ---- result card ----
-    "Confidence:":"विश्वास स्तर:","Symptoms":"लक्षण","Organic treatment":"जैविक उपचार",
-    "Chemical treatment":"रासायनिक उपचार","Prevention":"रोकथाम","Start a new scan":"नया स्कैन शुरू करें",
-    "Healthy":"स्वस्थ","Low":"कम","Moderate":"मध्यम","High":"अधिक",
-    "No visible signs of disease detected on this leaf.":"इस पत्ती पर बीमारी के कोई स्पष्ट लक्षण नहीं मिले।",
-    "Not needed.":"आवश्यक नहीं।",
-    "Continue regular monitoring and good field hygiene.":"नियमित निगरानी और खेत की अच्छी साफ़-सफ़ाई जारी रखें।",
-    // ---- disease names ----
-    "Early Blight":"अगेती झुलसा (अर्ली ब्लाइट)","Late Blight":"पछेती झुलसा (लेट ब्लाइट)",
-    "Tomato Leaf Curl Virus":"टमाटर पर्ण कुंचन विषाणु (लीफ कर्ल वायरस)","Common Rust":"सामान्य रतुआ (कॉमन रस्ट)",
-    "Turcicum Leaf Blight (Northern Corn Leaf Blight)":"टर्सिकम पर्ण झुलसा (उत्तरी मक्का पर्ण झुलसा)",
-    "Rice Blast":"धान का झोंका रोग (राइस ब्लास्ट)","Bacterial Leaf Blight":"जीवाणु पर्ण झुलसा (बैक्टीरियल लीफ ब्लाइट)",
-    "Purple Blotch":"बैंगनी धब्बा रोग (पर्पल ब्लॉच)","Powdery Mildew":"चूर्णी आसिता (पाउडरी मिल्ड्यू)",
-    "Panama Wilt (Fusarium Wilt)":"पनामा ग्लानि (फ्यूज़ेरियम विल्ट)","Blister Blight":"फॉफोला बीमारी (ब्लिस्टर ब्लाइट)",
-    // ---- Tomato: Early Blight ----
-    "Concentric dark brown rings ('target spot') on older leaves, leading to yellowing and drop.":"पुरानी पत्तियों पर गहरे भूरे गोल छल्ले ('टारगेट स्पॉट') बनते हैं, जिससे पत्तियाँ पीली पड़कर झड़ जाती हैं।",
-    "Neem oil spray, remove infected lower leaves, mulch soil to prevent splash.":"नीम तेल का छिड़काव करें, संक्रमित निचली पत्तियाँ हटा दें, छींटे रोकने के लिए मिट्टी पर मल्च बिछाएँ।",
-    "Mancozeb or Chlorothalonil-based fungicide spray at first symptom.":"पहला लक्षण दिखते ही मैन्कोज़ेब या क्लोरोथैलोनिल आधारित फफूंदनाशक का छिड़काव करें।",
-    "Crop rotation, avoid overhead watering, adequate plant spacing for airflow.":"फसल चक्र अपनाएँ, ऊपर से पानी देने से बचें, हवा के लिए पौधों के बीच पर्याप्त दूरी रखें।",
-    // ---- Tomato: Late Blight ----
-    "Water-soaked irregular lesions on leaves turning brown/black rapidly, white fungal growth under leaf in humid weather.":"पत्तियों पर पानी जैसे अनियमित धब्बे जो तेज़ी से भूरे/काले हो जाते हैं; नम मौसम में पत्ती के नीचे सफ़ेद फफूंद दिखती है।",
-    "Remove and destroy infected plants immediately, avoid overhead irrigation, copper-based organic fungicide.":"संक्रमित पौधों को तुरंत हटाकर नष्ट करें, ऊपर से सिंचाई से बचें, तांबा आधारित जैविक फफूंदनाशक का उपयोग करें।",
-    "Metalaxyl + Mancozeb combination fungicide spray at first sign, repeat per label.":"पहले लक्षण पर मेटालैक्सिल + मैन्कोज़ेब मिश्रित फफूंदनाशक का छिड़काव करें, लेबल के अनुसार दोहराएँ।",
-    "Use resistant varieties, avoid dense planting, monitor closely during cool wet weather.":"प्रतिरोधी किस्में लगाएँ, घनी बुवाई से बचें, ठंडे गीले मौसम में बारीकी से निगरानी रखें।",
-    // ---- states ----
-    "Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Bihar":"बिहार","Chhattisgarh":"छत्तीसगढ़",
-    "Goa":"गोवा","Gujarat":"गुजरात","Haryana":"हरियाणा","Himachal Pradesh":"हिमाचल प्रदेश","Jharkhand":"झारखंड",
-    "Karnataka":"कर्नाटक","Kerala":"केरल","Madhya Pradesh":"मध्य प्रदेश","Maharashtra":"महाराष्ट्र","Manipur":"मणिपुर",
-    "Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Punjab":"पंजाब","Rajasthan":"राजस्थान",
-    "Sikkim":"सिक्किम","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","Uttar Pradesh":"उत्तर प्रदेश",
-    "Uttarakhand":"उत्तराखंड","West Bengal":"पश्चिम बंगाल","Delhi":"दिल्ली","Jammu and Kashmir":"जम्मू और कश्मीर",
-    "Ladakh":"लद्दाख","Puducherry":"पुदुचेरी"
-  }));
-
-  var SUB = Object.entries({
-    "Commonly found in:":"आमतौर पर पाया जाता है:",
-    "(Detected via database reference.)":"(डेटाबेस संदर्भ से पहचाना गया।)",
-    "(Retrieved directly from database reference.)":"(सीधे डेटाबेस संदर्भ से लिया गया।)",
-    "Detected on-device for":"डिवाइस पर पहचाना गया —",
-    "Namaste,":"नमस्ते,",
-    "Widespread across India, worse in humid conditions":"पूरे भारत में व्यापक, नम मौसम में अधिक",
-    "Cooler humid regions, hill states, winter crop in plains":"ठंडे नम क्षेत्र, पहाड़ी राज्य, मैदानों में सर्दियों की फसल",
-    "Widespread, transmitted by whitefly":"व्यापक, सफ़ेद मक्खी से फैलता है",
-    "Hill states, winter potato belts of UP, Bihar, West Bengal":"पहाड़ी राज्य; उत्तर प्रदेश, बिहार, पश्चिम बंगाल की सर्दियों की आलू पट्टी",
-    "Widespread potato-growing regions":"आलू उगाने वाले व्यापक क्षेत्र",
-    "Widespread maize belts, especially humid regions":"मक्का की व्यापक पट्टियाँ, विशेषकर नम क्षेत्र",
-    "Widespread, cooler humid conditions":"व्यापक, ठंडी नम परिस्थितियाँ",
-    "Tomato":"टमाटर","Potato":"आलू","Maize":"मक्का","Soybean":"सोयाबीन","Rice":"चावल/धान","Wheat":"गेहूँ",
-    "Cotton":"कपास","Sugarcane":"गन्ना","Onion":"प्याज","Mango":"आम","Banana":"केला","Grapes":"अंगूर","Tea":"चाय"
-  }).sort(function(a,b){ return b[0].length - a[0].length; });
-
-  var store = new WeakMap();
-  var obs = null, raf = 0;
-
-  function isHindi(){
-    if(window.__fasalLang) return window.__fasalLang === 'Hindi';
-    try{
-      var p = JSON.parse(localStorage.getItem('fasalrakshak_profile') || 'null');
-      return !!p && p.language === 'Hindi';
-    }catch(e){ return false; }
-  }
-
-  function tr(s){
-    var t = s.trim();
-    if(EXACT.has(t)) return s.replace(t, EXACT.get(t));
-    var r = s;
-    for(var i = 0; i < SUB.length; i++){
-      if(r.indexOf(SUB[i][0]) !== -1) r = r.split(SUB[i][0]).join(SUB[i][1]);
-    }
-    return r;
-  }
-
-  function apply(){
-    var root = document.body;
-    if(!root) return;
-
-    var hi = isHindi();
-    if(obs) obs.disconnect();
-
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-    while((n = w.nextNode())){
-      var pn = n.parentNode && n.parentNode.nodeName;
-      if(pn === 'SCRIPT' || pn === 'STYLE') continue;
-      var rec = store.get(n);
-      if(rec && n.nodeValue !== rec.t) rec = null;
-      var orig = rec ? rec.o : n.nodeValue;
-      var out = hi ? tr(orig) : orig;
-      if(out !== n.nodeValue) n.nodeValue = out;
-      if(hi && out !== orig) store.set(n, {o: orig, t: out}); else store.delete(n);
-    }
-
-    document.querySelectorAll('[placeholder]').forEach(function(e){
-      if(!e.dataset.enPh) e.dataset.enPh = e.getAttribute('placeholder');
-      var en = e.dataset.enPh;
-      e.setAttribute('placeholder', hi && EXACT.has(en) ? EXACT.get(en) : en);
-    });
-
-    document.documentElement.lang = hi ? 'hi' : 'en';
-    if(obs) obs.observe(root, {childList: true, subtree: true, characterData: true});
-  }
-
-  var headTarget = document.head || document.documentElement;
-  if(headTarget){
-    var f = document.createElement('link');
-    f.rel = 'stylesheet';
-    f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap';
-    headTarget.appendChild(f);
-
-    var st = document.createElement('style');
-    st.textContent = "html[lang=hi] :not(.mono){font-family:'Work Sans','Noto Sans Devanagari',sans-serif !important;}";
-    headTarget.appendChild(st);
-  }
-
-  obs = new MutationObserver(function(){
-    if(raf) return;
-    raf = requestAnimationFrame(function(){ raf = 0; apply(); });
-  });
-
-  document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('.lang-btn');
-    if(b){ window.__fasalLang = b.dataset.lang; apply(); return; }
-    if(e.target.closest && e.target.closest('#edit-profile-btn, #cancel-edit-btn')){
-      setTimeout(function(){ window.__fasalLang = undefined; apply(); }, 50);
-    }
-  }, true);
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', apply, {once: true});
-  } else {
-    apply();
-  }
 })();
 </script>
 </body>
