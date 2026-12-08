@@ -61,42 +61,43 @@
   .screen.active{ display:flex; }
 
   #screen-onboarding.active{ padding: 0 24px; justify-content:center; }
-  .onb-hero{ text-align:center; margin-bottom: 28px; }
-  .onb-hero svg{ width:72px; height:72px; margin-bottom:14px; }
-  .onb-title{ font-family:'Fraunces', serif; font-weight:700; font-size:30px; line-height:1.15; margin:0 0 8px; }
+  .onb-hero{ text-align:center; margin-top: 24px; margin-bottom: 22px; }
+  .onb-hero svg{ width:64px; height:64px; margin-bottom:10px; }
+  .onb-title{ font-family:'Fraunces', serif; font-weight:700; font-size:28px; line-height:1.15; margin:0 0 6px; }
   .onb-title em{ color: var(--leaf); font-style:normal; }
-  .onb-tag{ color: var(--ink-soft); font-size:14.5px; line-height:1.5; margin:0; }
+  .onb-tag{ color: var(--ink-soft); font-size:13.5px; line-height:1.45; margin:0; }
 
-  .field{ margin-bottom:16px; }
+  .field{ margin-bottom:14px; }
   .field label{
     display:block;
-    font-size:12px;
+    font-size:11.5px;
     font-weight:600;
     text-transform:uppercase;
     letter-spacing:0.06em;
     color: var(--soil);
-    margin-bottom:6px;
+    margin-bottom:5px;
   }
-  .field input[type=text], .field select{
+  .field input[type=text], .field input[type=password], .field select{
     width:100%;
-    padding:13px 14px;
+    padding:12px 14px;
     border:1.5px solid var(--line);
     border-radius:10px;
     background: var(--card);
     font-family:'Work Sans', sans-serif;
-    font-size:15px;
+    font-size:14.5px;
     color: var(--ink);
   }
-  .field input[type=text]:focus, .field select:focus{ outline:none; border-color: var(--leaf); }
+  .field input:focus, .field select:focus{ outline:none; border-color: var(--leaf); }
+  .field-note{ font-size:11px; color:var(--ink-soft); margin-top:4px; }
 
   .lang-toggle{ display:flex; gap:8px; }
   .lang-btn{
     flex:1;
-    padding:12px;
+    padding:11px;
     border-radius:10px;
     border:1.5px solid var(--line);
     background: var(--card);
-    font-size:14px;
+    font-size:13.5px;
     font-weight:600;
     color: var(--ink-soft);
     cursor:pointer;
@@ -105,14 +106,14 @@
 
   .btn-primary{
     width:100%;
-    padding:15px;
+    padding:14px;
     border-radius:12px;
     border:none;
     background: var(--leaf);
     color:#fff;
     font-family:'Work Sans', sans-serif;
     font-weight:600;
-    font-size:15.5px;
+    font-size:15px;
     cursor:pointer;
     margin-top:6px;
   }
@@ -121,14 +122,14 @@
 
   .btn-secondary{
     width:100%;
-    padding:14px;
+    padding:13px;
     border-radius:12px;
     border:1.5px solid var(--line);
     background: transparent;
     color: var(--ink);
     font-family:'Work Sans', sans-serif;
     font-weight:600;
-    font-size:14.5px;
+    font-size:14px;
     cursor:pointer;
   }
 
@@ -138,15 +139,15 @@
     text-transform:uppercase;
     letter-spacing:0.08em;
     color: var(--leaf-dark);
-    margin: 22px 0 4px;
+    margin: 18px 0 4px;
   }
-  .section-title{ font-family:'Fraunces', serif; font-weight:600; font-size:22px; margin: 0 0 16px; }
+  .section-title{ font-family:'Fraunces', serif; font-weight:600; font-size:22px; margin: 0 0 14px; }
 
   .scan-zone{
     position:relative;
     width:100%;
     aspect-ratio: 1/1;
-    max-height:280px;
+    max-height:260px;
     border-radius:20px;
     background: var(--card);
     border: 1.5px dashed var(--line);
@@ -155,18 +156,18 @@
     justify-content:center;
     cursor:pointer;
     overflow:hidden;
-    margin-bottom:16px;
+    margin-bottom:14px;
   }
   .scan-zone.has-image{ border-style:solid; border-color: var(--leaf); }
   .scan-zone img{ width:100%; height:100%; object-fit:cover; }
-  .reticle{ width:120px; height:120px; position:relative; display:flex; align-items:center; justify-content:center; }
-  .reticle .corner{ position:absolute; width:26px; height:26px; border-color: var(--leaf); border-style:solid; border-width:0; }
+  .reticle{ width:110px; height:110px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .reticle .corner{ position:absolute; width:24px; height:24px; border-color: var(--leaf); border-style:solid; border-width:0; }
   .reticle .c1{ top:0; left:0; border-top-width:3px; border-left-width:3px; border-radius:6px 0 0 0;}
   .reticle .c2{ top:0; right:0; border-top-width:3px; border-right-width:3px; border-radius:0 6px 0 0;}
   .reticle .c3{ bottom:0; left:0; border-bottom-width:3px; border-left-width:3px; border-radius:0 0 0 6px;}
   .reticle .c4{ bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-radius:0 0 6px 0;}
-  .reticle svg{ width:46px; height:46px; }
-  .scan-hint{ text-align:center; color: var(--ink-soft); font-size:13.5px; margin: 0 0 18px; }
+  .reticle svg{ width:42px; height:42px; }
+  .scan-hint{ text-align:center; color: var(--ink-soft); font-size:13px; margin: 0 0 16px; }
   .scan-hint strong{ color: var(--ink); }
   input[type=file]{ display:none; }
 
@@ -175,20 +176,20 @@
   .result-card{
     background: var(--card);
     border-radius:16px;
-    padding:20px;
-    margin-top:22px;
+    padding:18px;
+    margin-top:20px;
     box-shadow: var(--shadow);
     border: 1px solid var(--line);
   }
   .result-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:6px; }
-  .result-disease{ font-family:'Fraunces', serif; font-weight:600; font-size:20px; line-height:1.25; }
+  .result-disease{ font-family:'Fraunces', serif; font-weight:600; font-size:19px; line-height:1.25; }
   .badge{
     flex:0 0 auto;
     font-size:11px;
     font-weight:700;
     text-transform:uppercase;
     letter-spacing:0.04em;
-    padding:5px 10px;
+    padding:4px 9px;
     border-radius:999px;
     white-space:nowrap;
   }
@@ -196,24 +197,24 @@
   .badge-low{ background:#F3EFDD; color:#8A6D1F; }
   .badge-moderate{ background:#FBEFE2; color:#A65B12; }
   .badge-high{ background: var(--alert-bg); color: var(--alert); }
-  .confidence{ font-size:12px; color: var(--ink-soft); margin: 2px 0 14px; }
+  .confidence{ font-size:12px; color: var(--ink-soft); margin: 2px 0 12px; }
   .confidence .mono{ color: var(--soil); }
 
-  .result-block{ margin-bottom:14px; }
+  .result-block{ margin-bottom:12px; }
   .result-block h4{
-    font-size:11.5px;
+    font-size:11px;
     font-weight:700;
     text-transform:uppercase;
     letter-spacing:0.06em;
     color: var(--soil);
-    margin:0 0 5px;
+    margin:0 0 4px;
   }
-  .result-block p{ margin:0; font-size:14.5px; line-height:1.55; color: var(--ink); }
+  .result-block p{ margin:0; font-size:14px; line-height:1.5; color: var(--ink); }
   .result-note{
     background: #F4F0E4;
     border-radius:10px;
     padding:12px 14px;
-    font-size:13.5px;
+    font-size:13px;
     color: var(--ink-soft);
     line-height:1.5;
   }
@@ -232,39 +233,39 @@
   .history-detail{ display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
   .history-item.expanded .history-detail{ display:block; }
 
-  .empty-state{ text-align:center; padding: 60px 20px; color: var(--ink-soft); }
-  .empty-state svg{ width:52px; height:52px; margin-bottom:14px; opacity:0.6; }
+  .empty-state{ text-align:center; padding: 50px 20px; color: var(--ink-soft); }
+  .empty-state svg{ width:48px; height:48px; margin-bottom:12px; opacity:0.6; }
   .empty-state p{ font-size:14px; line-height:1.5; margin:0; }
 
   .profile-card{
     background: var(--card);
     border:1px solid var(--line);
     border-radius:16px;
-    padding:20px;
-    margin-bottom:18px;
+    padding:18px;
+    margin-bottom:16px;
     text-align:center;
   }
   .profile-avatar{
-    width:56px;height:56px;
+    width:52px;height:52px;
     border-radius:50%;
     background: var(--leaf);
     color:#fff;
     display:flex;align-items:center;justify-content:center;
     font-family:'Fraunces', serif;
-    font-size:22px;
+    font-size:20px;
     font-weight:600;
-    margin:0 auto 12px;
+    margin:0 auto 10px;
   }
-  .profile-name{ font-family:'Fraunces', serif; font-weight:600; font-size:19px; }
-  .profile-meta{ font-size:13px; color: var(--ink-soft); margin-top:4px; }
+  .profile-name{ font-family:'Fraunces', serif; font-weight:600; font-size:18px; }
+  .profile-meta{ font-size:12.5px; color: var(--ink-soft); margin-top:3px; }
   .privacy-note{
     display:flex; gap:10px; align-items:flex-start;
     background: var(--ok-bg);
     border-radius:12px;
-    padding:13px 14px;
-    font-size:12.5px;
+    padding:12px 14px;
+    font-size:12px;
     color: var(--leaf-dark);
-    line-height:1.5;
+    line-height:1.45;
     margin-bottom:16px;
   }
   .privacy-note svg{ width:18px; height:18px; flex:0 0 auto; margin-top:1px; }
@@ -310,21 +311,26 @@
         <path d="M24 14C24 14 30 18 30 25C30 30 27 33 24 34C21 33 18 30 18 25C18 18 24 14 24 14Z" fill="#4B7F45"/>
       </svg>
       <h1 class="onb-title">Fasal<em>Rakshak</em></h1>
-      <p class="onb-tag">Upload a crop photo and get instant disease detection, treatment guidance, and care notes across India.</p>
+      <p class="onb-tag" id="onb-tag">Direct browser crop scan powered by Gemini AI API.</p>
     </div>
 
     <div class="field">
-      <label for="onb-name">Your name</label>
+      <label for="onb-name" id="lbl-onb-name">Your name</label>
       <input type="text" id="onb-name" placeholder="e.g. Tanay Tailor">
     </div>
     <div class="field">
-      <label for="onb-state">Your state</label>
+      <label for="onb-state" id="lbl-onb-state">Your state</label>
       <select id="onb-state">
         <option value="">Select your state</option>
       </select>
     </div>
     <div class="field">
-      <label>Preferred language</label>
+      <label for="onb-apikey" id="lbl-onb-apikey">Gemini API Key</label>
+      <input type="password" id="onb-apikey" placeholder="AIzaSy...">
+      <div class="field-note" id="onb-key-note">Key stays stored in your browser's local memory only.</div>
+    </div>
+    <div class="field">
+      <label id="lbl-onb-lang">Preferred language</label>
       <div class="lang-toggle">
         <button type="button" class="lang-btn selected" data-lang="English">English</button>
         <button type="button" class="lang-btn" data-lang="Hindi">हिन्दी Hindi</button>
@@ -346,18 +352,18 @@
       </div>
     </div>
 
-    <div class="section-eyebrow">New scan</div>
-    <div class="section-title">Diagnose a crop</div>
+    <div class="section-eyebrow" id="scan-eyebrow">Direct AI Scan</div>
+    <div class="section-title" id="scan-title">Diagnose a crop</div>
 
     <div class="field">
-      <label for="crop-select">Crop hint (optional)</label>
+      <label for="crop-select" id="lbl-crop-select">Crop hint (optional)</label>
       <select id="crop-select">
         <option value="">Auto-detect crop (or choose)</option>
       </select>
     </div>
 
     <div class="field">
-      <label for="crop-type">Crop or observation note (optional)</label>
+      <label for="crop-type" id="lbl-crop-type">Crop or observation note (optional)</label>
       <input type="text" id="crop-type" placeholder="e.g. Tomato, Rice, Cotton, Yellow spots">
     </div>
 
@@ -373,9 +379,9 @@
       <img id="preview-img" style="display:none;" alt="Uploaded crop preview">
     </div>
     <input type="file" id="file-input" accept="image/*" capture="environment">
-    <p class="scan-hint"><strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for analysis.</p>
+    <p class="scan-hint" id="scan-hint"><strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for AI analysis.</p>
 
-    <button class="btn-primary" id="analyze-btn" disabled>Analyze photo</button>
+    <button class="btn-primary" id="analyze-btn" disabled>Analyze photo with Gemini</button>
     <p class="status-line" id="status-line"></p>
 
     <div id="result-container"></div>
@@ -390,10 +396,10 @@
       </svg>
       <div>
         <div class="brand-name">FasalRakshak</div>
-        <div class="brand-sub">Your scan history</div>
+        <div class="brand-sub" id="history-sub">Your scan history</div>
       </div>
     </div>
-    <div class="section-title" style="margin-top:6px;">History</div>
+    <div class="section-title" id="history-title" style="margin-top:6px;">History</div>
     <div id="history-list"></div>
   </div>
 
@@ -406,7 +412,7 @@
       </svg>
       <div>
         <div class="brand-name">FasalRakshak</div>
-        <div class="brand-sub">Your profile</div>
+        <div class="brand-sub" id="profile-sub">Your settings & profile</div>
       </div>
     </div>
 
@@ -418,24 +424,28 @@
 
     <div class="privacy-note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 10-3.6-1.6-7-5-7-10V5l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-      <span>Crop photos are analyzed via your hosted backend service, while your profile and scan history stay saved locally in your browser.</span>
+      <span id="privacy-text">Serverless mode: Calls Google Gemini API directly from browser. All data and API keys stay inside your browser.</span>
     </div>
 
     <div id="profile-view">
-      <button class="btn-secondary" id="edit-profile-btn">Edit profile</button>
+      <button class="btn-secondary" id="edit-profile-btn">Edit profile & API Key</button>
     </div>
 
     <div id="profile-edit" style="display:none;">
       <div class="field">
-        <label for="edit-name">Your name</label>
+        <label for="edit-name" id="lbl-edit-name">Your name</label>
         <input type="text" id="edit-name">
       </div>
       <div class="field">
-        <label for="edit-state">Your state</label>
+        <label for="edit-state" id="lbl-edit-state">Your state</label>
         <select id="edit-state"></select>
       </div>
       <div class="field">
-        <label>Preferred language</label>
+        <label for="edit-apikey" id="lbl-edit-apikey">Gemini API Key</label>
+        <input type="password" id="edit-apikey">
+      </div>
+      <div class="field">
+        <label id="lbl-edit-lang">Preferred language</label>
         <div class="lang-toggle" id="edit-lang-toggle">
           <button type="button" class="lang-btn" data-lang="English">English</button>
           <button type="button" class="lang-btn" data-lang="Hindi">हिन्दी Hindi</button>
@@ -450,17 +460,17 @@
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav" id="bottom-nav">
-    <button class="nav-btn active" data-tab="scan">
+    <button class="nav-btn active" data-tab="scan" id="nav-scan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
-      Scan
+      <span class="nav-label">Scan</span>
     </button>
-    <button class="nav-btn" data-tab="history">
+    <button class="nav-btn" data-tab="history" id="nav-history">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-      History
+      <span class="nav-label">History</span>
     </button>
-    <button class="nav-btn" data-tab="profile">
+    <button class="nav-btn" data-tab="profile" id="nav-profile">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.5-4 5-6 7.5-6s6 2 7.5 6"/></svg>
-      Profile
+      <span class="nav-label">Profile</span>
     </button>
   </div>
 
@@ -468,8 +478,6 @@
 
 <script>
 (function(){
-  const BACKEND_API_URL = 'https://fasalrakshak-backend.onrender.com/api/analyze-crop';
-
   const INDIAN_STATES = [
     "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat",
     "Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh",
@@ -483,6 +491,105 @@
     "Soybean","Groundnut","Mustard","Banana","Chilli","Onion","Mango","Papaya",
     "Grapes","Tea"
   ];
+
+  const UI_TEXT = {
+    English: {
+      onbTag: "Direct browser crop scan powered by Gemini AI API.",
+      onbName: "Your name",
+      onbNamePh: "e.g. Tanay Tailor",
+      onbState: "Your state",
+      onbStateDefault: "Select your state",
+      onbApiKey: "Gemini API Key",
+      onbKeyNote: "Key stays stored in your browser's local memory only.",
+      onbLang: "Preferred language",
+      onbSubmit: "Start scanning crops",
+      greetingPrefix: "Namaste, ",
+      scanEyebrow: "Direct AI Scan",
+      scanTitle: "Diagnose a crop",
+      cropSelectLabel: "Crop hint (optional)",
+      cropSelectDefault: "Auto-detect crop (or choose)",
+      cropTypeLabel: "Crop or observation note (optional)",
+      cropTypePh: "e.g. Tomato, Rice, Cotton, Yellow spots",
+      scanHint: "<strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for AI analysis.",
+      analyzeBtn: "Analyze photo with Gemini",
+      analyzingStatus: "Analyzing image directly with Gemini Vision API…",
+      notCropStatus: "No crop or plant detected in this photo.",
+      notCropBadge: "Not a Crop",
+      notCropDetails: "Details",
+      notCropFallback: "Please upload a clear photo of a crop leaf, fruit, or plant.",
+      errorStatus: "Gemini direct request failed. Please check your API key or image size.",
+      missingKeyAlert: "Missing Gemini API Key. Please update it in Profile tab.",
+      confidenceLabel: "Confidence",
+      symptomsTitle: "Symptoms",
+      organicTitle: "Organic treatment",
+      chemicalTitle: "Chemical treatment",
+      preventionTitle: "Prevention",
+      newScanBtn: "Start a new scan",
+      historySub: "Your scan history",
+      historyTitle: "History",
+      emptyHistory: "No scans yet.<br>Your past crop scans will appear here.",
+      profileSub: "Your settings & profile",
+      privacyText: "Serverless mode: Calls Google Gemini API directly from browser. All data and API keys stay inside your browser.",
+      editProfileBtn: "Edit profile & API Key",
+      editName: "Your name",
+      editState: "Your state",
+      editApiKey: "Gemini API Key",
+      editLang: "Preferred language",
+      cancelBtn: "Cancel",
+      saveBtn: "Save changes",
+      navScan: "Scan",
+      navHistory: "History",
+      navProfile: "Profile"
+    },
+    Hindi: {
+      onbTag: "Gemini AI API द्वारा संचालित सीधा ब्राउज़र फ़सल स्कैन।",
+      onbName: "आपका नाम",
+      onbNamePh: "उदा. तनय टेलर",
+      onbState: "आपका राज्य",
+      onbStateDefault: "अपना राज्य चुनें",
+      onbApiKey: "Gemini API कुंजी",
+      onbKeyNote: "कुंजी केवल आपके ब्राउज़र की लोकल मेमोरी में सुरक्षित रहती है।",
+      onbLang: "पसंदीदा भाषा",
+      onbSubmit: "फ़सल स्कैन शुरू करें",
+      greetingPrefix: "नमस्ते, ",
+      scanEyebrow: "सीधा AI स्कैन",
+      scanTitle: "फ़सल की जांच करें",
+      cropSelectLabel: "फ़सल संकेत (वैकल्पिक)",
+      cropSelectDefault: "फ़सल स्वतः पहचानें (या चुनें)",
+      cropTypeLabel: "फ़सल या अवलोकन नोट (वैकल्पिक)",
+      cropTypePh: "उदा. टमाटर, चावल, कपास, पीले धब्बे",
+      scanHint: "AI जांच के लिए पत्ती, फल या पौधे की फ़ोटो अपलोड करने हेतु <strong>फ़्रेम पर टैप करें</strong>।",
+      analyzeBtn: "Gemini से फ़ोटो जांचें",
+      analyzingStatus: "Gemini Vision API से सीधे छवि का विश्लेषण हो रहा है…",
+      notCropStatus: "इस फ़ोटो में कोई फ़सल या पौधा नहीं मिला।",
+      notCropBadge: "फ़सल नहीं है",
+      notCropDetails: "विवरण",
+      notCropFallback: "कृपया फ़सल की पत्ती, फल या पौधे की स्पष्ट फ़ोटो अपलोड करें।",
+      errorStatus: "Gemini अनुरोध विफल रहा। कृपया अपनी API कुंजी या छवि का आकार जांचें।",
+      missingKeyAlert: "Gemini API कुंजी मौजूद नहीं है। कृपया प्रोफ़ाइल टैब में इसे अपडेट करें।",
+      confidenceLabel: "विश्वसनीयता",
+      symptomsTitle: "लक्षण",
+      organicTitle: "जैविक उपचार",
+      chemicalTitle: "रासायनिक उपचार",
+      preventionTitle: "रोकथाम",
+      newScanBtn: "नया स्कैन शुरू करें",
+      historySub: "आपका स्कैन इतिहास",
+      historyTitle: "इतिहास",
+      emptyHistory: "अभी कोई स्कैन नहीं है।<br>आपके पिछले फ़सल स्कैन यहाँ दिखेंगे।",
+      profileSub: "आपकी सेटिंग्स और प्रोफ़ाइल",
+      privacyText: "सर्वरलेस मोड: ब्राउज़र से सीधे Google Gemini API को कॉल करता है। सभी डेटा और API कुंजियाँ आपके ब्राउज़र में ही रहती हैं।",
+      editProfileBtn: "प्रोफ़ाइल और API कुंजी बदलें",
+      editName: "आपका नाम",
+      editState: "आपका राज्य",
+      editApiKey: "Gemini API कुंजी",
+      editLang: "पसंदीदा भाषा",
+      cancelBtn: "रद्द करें",
+      saveBtn: "बदलाव सहेजें",
+      navScan: "स्कैन",
+      navHistory: "इतिहास",
+      navProfile: "प्रोफ़ाइल"
+    }
+  };
 
   const $ = id => document.getElementById(id);
 
@@ -505,6 +612,66 @@
   let selectedFile = null;
   let history = [];
 
+  function getActiveLang(){
+    return profile?.language || selectedLang || 'English';
+  }
+
+  function t(){
+    return UI_TEXT[getActiveLang()] || UI_TEXT.English;
+  }
+
+  function applyLanguageUI(){
+    const lang = getActiveLang();
+    const strings = UI_TEXT[lang] || UI_TEXT.English;
+    document.documentElement.lang = lang === 'Hindi' ? 'hi' : 'en';
+
+    $('onb-tag').textContent = strings.onbTag;
+    $('lbl-onb-name').textContent = strings.onbName;
+    $('onb-name').placeholder = strings.onbNamePh;
+    $('lbl-onb-state').textContent = strings.onbState;
+    onbStateSel.options[0].textContent = strings.onbStateDefault;
+    $('lbl-onb-apikey').textContent = strings.onbApiKey;
+    $('onb-key-note').textContent = strings.onbKeyNote;
+    $('lbl-onb-lang').textContent = strings.onbLang;
+    $('onb-submit').textContent = strings.onbSubmit;
+
+    $('scan-eyebrow').textContent = strings.scanEyebrow;
+    $('scan-title').textContent = strings.scanTitle;
+    $('lbl-crop-select').textContent = strings.cropSelectLabel;
+    cropSelect.options[0].textContent = strings.cropSelectDefault;
+    $('lbl-crop-type').textContent = strings.cropTypeLabel;
+    $('crop-type').placeholder = strings.cropTypePh;
+    $('scan-hint').innerHTML = strings.scanHint;
+    $('analyze-btn').textContent = strings.analyzeBtn;
+
+    $('history-sub').textContent = strings.historySub;
+    $('history-title').textContent = strings.historyTitle;
+
+    $('profile-sub').textContent = strings.profileSub;
+    $('privacy-text').textContent = strings.privacyText;
+    $('edit-profile-btn').textContent = strings.editProfileBtn;
+    $('lbl-edit-name').textContent = strings.editName;
+    $('lbl-edit-state').textContent = strings.editState;
+    $('lbl-edit-apikey').textContent = strings.editApiKey;
+    $('lbl-edit-lang').textContent = strings.editLang;
+    $('cancel-edit-btn').textContent = strings.cancelBtn;
+    $('save-edit-btn').textContent = strings.saveBtn;
+
+    $('nav-scan').querySelector('.nav-label').textContent = strings.navScan;
+    $('nav-history').querySelector('.nav-label').textContent = strings.navHistory;
+    $('nav-profile').querySelector('.nav-label').textContent = strings.navProfile;
+
+    if (profile?.name) {
+      $('scan-greeting').textContent = strings.greetingPrefix + profile.name.split(' ')[0];
+    }
+    if ($('screen-history').classList.contains('active')) {
+      renderHistory();
+    }
+    if ($('screen-profile').classList.contains('active')) {
+      renderProfile();
+    }
+  }
+
   function escapeHtml(str){
     return String(str ?? '').replace(/[&<>"']/g, c => ({
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -513,9 +680,9 @@
 
   function severityBadgeClass(sev){
     const s = (sev || '').toLowerCase();
-    if (s.includes('healthy')) return 'badge-healthy';
-    if (s.includes('high')) return 'badge-high';
-    if (s.includes('moderate')) return 'badge-moderate';
+    if (s.includes('healthy') || s.includes('स्वस्थ')) return 'badge-healthy';
+    if (s.includes('high') || s.includes('उच्च')) return 'badge-high';
+    if (s.includes('moderate') || s.includes('मध्यम')) return 'badge-moderate';
     return 'badge-low';
   }
 
@@ -550,16 +717,20 @@
       document.querySelectorAll('#screen-onboarding .lang-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedLang = btn.dataset.lang;
+      applyLanguageUI();
     });
   });
 
   $('onb-submit').addEventListener('click', () => {
     const name = $('onb-name').value.trim();
     const state = onbStateSel.value;
+    const apiKey = $('onb-apikey').value.trim();
     if (!name) { $('onb-name').focus(); return; }
     if (!state) { onbStateSel.focus(); return; }
-    profile = { name, state, language: selectedLang };
+    if (!apiKey) { $('onb-apikey').focus(); return; }
+    profile = { name, state, apiKey, language: selectedLang };
     saveProfile(profile);
+    applyLanguageUI();
     enterApp();
   });
 
@@ -584,7 +755,7 @@
   function enterApp(){
     $('screen-onboarding').classList.remove('active');
     $('bottom-nav').classList.add('active');
-    $('scan-greeting').textContent = 'Namaste, ' + profile.name.split(' ')[0];
+    applyLanguageUI();
     history = loadHistory();
     showTab('scan');
   }
@@ -614,47 +785,92 @@
     }
   });
 
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = error => reject(error);
+    });
+  }
+
   $('analyze-btn').addEventListener('click', async () => {
     if (!selectedFile) return;
+    if (!profile?.apiKey) {
+      alert(t().missingKeyAlert);
+      return;
+    }
 
     $('analyze-btn').disabled = true;
-    $('status-line').textContent = 'Analyzing photo on server (may take ~30–50s if waking up)…';
+    $('status-line').textContent = t().analyzingStatus;
     $('result-container').innerHTML = '';
 
     try {
-      const formData = new FormData();
-      formData.append('image', selectedFile);
+      const base64Data = await fileToBase64(selectedFile);
+      const cropHint = $('crop-type').value.trim() || cropSelect.value.trim() || "Unspecified";
+      const outputLang = profile.language || 'English';
 
-      const cropHint = $('crop-type').value.trim() || cropSelect.value.trim();
-      if (cropHint) formData.append('cropHint', cropHint);
-      if (profile?.state) formData.append('state', profile.state);
-      if (profile?.language) formData.append('language', profile.language);
+      const promptText = `Analyze this plant image for crop disease identification in India.
+User State: ${profile.state || "India"}
+Response Language: ${outputLang} (Write all text values—crop_name, disease_name, severity, symptoms, organic_treatment, chemical_treatment, prevention, regional_note—in ${outputLang})
+User Crop Hint: ${cropHint}
 
-      const res = await fetch(BACKEND_API_URL, {
+Respond ONLY with a raw valid JSON object (no markdown formatting, no backticks, no markdown fence block) with these exact keys:
+{
+  "is_crop_or_plant": true or false,
+  "crop_name": "identified crop name or 'Unknown'",
+  "disease_name": "identified disease or 'Healthy' or 'Unrecognized Image'",
+  "confidence": integer between 0 and 100,
+  "severity": "Healthy" or "Low" or "Moderate" or "High",
+  "symptoms": "short description of visual symptoms",
+  "organic_treatment": "organic / natural treatment steps",
+  "chemical_treatment": "recommended agricultural chemical treatment",
+  "prevention": "preventive measures for future crops",
+  "regional_note": "specific agricultural note for ${profile.state || "India"}"
+}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(profile.apiKey)}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [
+              { text: promptText },
+              { inline_data: { mime_type: selectedFile.type || "image/jpeg", data: base64Data } }
+            ]
+          }
+        ]
+      };
+
+      const res = await fetch(url, {
         method: 'POST',
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
-        throw new Error(`Request failed with status ${res.status}`);
+        const errText = await res.text();
+        throw new Error(`Gemini API error (${res.status}): ${errText}`);
       }
 
-      const data = await res.json();
+      const resData = await res.json();
+      const rawText = resData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleanJsonStr = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+      const data = JSON.parse(cleanJsonStr);
 
       if (data.is_crop_or_plant === false) {
-        $('status-line').textContent = 'No crop or plant detected in this photo.';
+        $('status-line').textContent = t().notCropStatus;
         $('result-container').innerHTML = `
           <div class="result-card">
             <div class="result-head">
               <div class="result-disease">${escapeHtml(data.disease_name || 'Unrecognized Image')}</div>
-              <div class="badge badge-low">Not a Crop</div>
+              <div class="badge badge-low">${escapeHtml(t().notCropBadge)}</div>
             </div>
             <div class="result-block">
-              <h4>Details</h4>
-              <p>${escapeHtml(data.symptoms || 'Please upload a clear photo of a crop leaf, fruit, or plant.')}</p>
+              <h4>${escapeHtml(t().notCropDetails)}</h4>
+              <p>${escapeHtml(data.symptoms || t().notCropFallback)}</p>
             </div>
           </div>
-          <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">Start a new scan</button>
+          <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">${escapeHtml(t().newScanBtn)}</button>
         `;
         $('new-scan-btn').addEventListener('click', resetScan);
         return;
@@ -681,13 +897,14 @@
       $('status-line').textContent = '';
     } catch (err) {
       console.error(err);
-      $('status-line').textContent = 'Could not reach backend server. Please try again in a moment.';
+      $('status-line').textContent = t().errorStatus;
     } finally {
       $('analyze-btn').disabled = false;
     }
   });
 
   function renderResult(r){
+    const s = t();
     const cropLabel = r.crop_name ? `${escapeHtml(r.crop_name)} · ` : '';
     $('result-container').innerHTML = `
       <div class="result-card">
@@ -695,14 +912,14 @@
           <div class="result-disease">${cropLabel}${escapeHtml(r.disease_name)}</div>
           <div class="badge ${severityBadgeClass(r.severity)}">${escapeHtml(r.severity)}</div>
         </div>
-        <div class="confidence">Confidence: <span class="mono">${escapeHtml(String(r.confidence ?? 0))}%</span></div>
-        <div class="result-block"><h4>Symptoms</h4><p>${escapeHtml(r.symptoms)}</p></div>
-        <div class="result-block"><h4>Organic treatment</h4><p>${escapeHtml(r.organic_treatment)}</p></div>
-        <div class="result-block"><h4>Chemical treatment</h4><p>${escapeHtml(r.chemical_treatment)}</p></div>
-        <div class="result-block"><h4>Prevention</h4><p>${escapeHtml(r.prevention)}</p></div>
+        <div class="confidence">${escapeHtml(s.confidenceLabel)}: <span class="mono">${escapeHtml(String(r.confidence ?? 0))}%</span></div>
+        <div class="result-block"><h4>${escapeHtml(s.symptomsTitle)}</h4><p>${escapeHtml(r.symptoms)}</p></div>
+        <div class="result-block"><h4>${escapeHtml(s.organicTitle)}</h4><p>${escapeHtml(r.organic_treatment)}</p></div>
+        <div class="result-block"><h4>${escapeHtml(s.chemicalTitle)}</h4><p>${escapeHtml(r.chemical_treatment)}</p></div>
+        <div class="result-block"><h4>${escapeHtml(s.preventionTitle)}</h4><p>${escapeHtml(r.prevention)}</p></div>
         <div class="result-note">${escapeHtml(r.regional_note)}</div>
       </div>
-      <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">Start a new scan</button>
+      <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">${escapeHtml(s.newScanBtn)}</button>
     `;
     $('new-scan-btn').addEventListener('click', resetScan);
   }
@@ -723,17 +940,19 @@
 
   function formatDate(iso){
     const d = new Date(iso);
-    return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) +
-      ' · ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    const locale = getActiveLang() === 'Hindi' ? 'hi-IN' : 'en-IN';
+    return d.toLocaleDateString(locale, { day:'numeric', month:'short', year:'numeric' }) +
+      ' · ' + d.toLocaleTimeString(locale, { hour:'2-digit', minute:'2-digit' });
   }
 
   function renderHistory(){
+    const s = t();
     const container = $('history-list');
     if (!history.length) {
       container.innerHTML = `
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-          <p>No scans yet.<br>Your past crop scans will appear here.</p>
+          <p>${s.emptyHistory}</p>
         </div>`;
       return;
     }
@@ -747,10 +966,10 @@
           <div class="badge ${severityBadgeClass(h.severity)}">${escapeHtml(h.severity)}</div>
         </div>
         <div class="history-detail">
-          <div class="result-block"><h4>Symptoms</h4><p>${escapeHtml(h.symptoms)}</p></div>
-          <div class="result-block"><h4>Organic treatment</h4><p>${escapeHtml(h.organic_treatment)}</p></div>
-          <div class="result-block"><h4>Chemical treatment</h4><p>${escapeHtml(h.chemical_treatment)}</p></div>
-          <div class="result-block"><h4>Prevention</h4><p>${escapeHtml(h.prevention)}</p></div>
+          <div class="result-block"><h4>${escapeHtml(s.symptomsTitle)}</h4><p>${escapeHtml(h.symptoms)}</p></div>
+          <div class="result-block"><h4>${escapeHtml(s.organicTitle)}</h4><p>${escapeHtml(h.organic_treatment)}</p></div>
+          <div class="result-block"><h4>${escapeHtml(s.chemicalTitle)}</h4><p>${escapeHtml(h.chemical_treatment)}</p></div>
+          <div class="result-block"><h4>${escapeHtml(s.preventionTitle)}</h4><p>${escapeHtml(h.prevention)}</p></div>
           <div class="result-note">${escapeHtml(h.regional_note)}</div>
         </div>
       </div>
@@ -763,7 +982,8 @@
   function renderProfile(){
     $('profile-initial').textContent = profile.name.trim().charAt(0).toUpperCase();
     $('profile-name').textContent = profile.name;
-    $('profile-meta').textContent = profile.state + ' · ' + profile.language;
+    const langDisplay = profile.language === 'Hindi' ? 'हिन्दी Hindi' : 'English';
+    $('profile-meta').textContent = profile.state + ' · ' + langDisplay;
     $('profile-view').style.display = 'block';
     $('profile-edit').style.display = 'none';
   }
@@ -771,7 +991,8 @@
   $('edit-profile-btn').addEventListener('click', () => {
     $('edit-name').value = profile.name;
     editStateSel.value = profile.state;
-    editLang = profile.language;
+    $('edit-apikey').value = profile.apiKey || '';
+    editLang = profile.language || 'English';
     document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b => {
       b.classList.toggle('selected', b.dataset.lang === editLang);
     });
@@ -792,15 +1013,20 @@
   $('save-edit-btn').addEventListener('click', () => {
     const name = $('edit-name').value.trim();
     const state = editStateSel.value;
-    if (!name || !state) return;
-    profile = { name, state, language: editLang };
+    const apiKey = $('edit-apikey').value.trim();
+    if (!name || !state || !apiKey) return;
+    profile = { name, state, apiKey, language: editLang };
     saveProfile(profile);
-    $('scan-greeting').textContent = 'Namaste, ' + profile.name.split(' ')[0];
+    applyLanguageUI();
     renderProfile();
   });
 
   (function init(){
     profile = loadProfile();
+    if (profile?.language) {
+      selectedLang = profile.language;
+    }
+    applyLanguageUI();
     if (profile) {
       enterApp();
     }
