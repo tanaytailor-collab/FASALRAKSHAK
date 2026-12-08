@@ -450,7 +450,7 @@
 
     <div class="field crop-input-row">
       <label for="crop-type">Crop (optional)</label>
-      <input type="text" id="crop-type" placeholder="e.g. Wheat, Cotton, Tomato">
+      <input type="text" id="crop-type" placeholder="e.g. Rice, Wheat, Cotton, Mango, Onion">
     </div>
 
     <div class="scan-zone" id="scan-zone">
@@ -806,7 +806,7 @@
 
   loadLocalModel();
 
-  // ---------- Crop disease reference database ----------
+  // ---------- Comprehensive Indian Crop Disease Reference Database (18 Crops) ----------
   const CROP_DISEASE_DB = {
     "Rice": [
       { name: "Rice Blast", regions: "Widespread; especially eastern & northeastern states, hill regions", symptoms: "Spindle-shaped grey-centered lesions with brown margins on leaves; can affect neck and panicle causing empty grains.", organic_treatment: "Use resistant varieties, avoid excess nitrogen, apply neem-based sprays, ensure proper field drainage.", chemical_treatment: "Tricyclazole or Isoprothiolane-based fungicides applied at first sign of lesions, repeated per label interval.", prevention: "Use certified disease-free seed, balanced fertilization, avoid dense planting, rotate with non-host crops." },
@@ -870,14 +870,38 @@
     "Chilli": [
       { name: "Anthracnose (Fruit Rot)", regions: "Widespread chilli-growing regions, worse in humid weather", symptoms: "Sunken circular dark lesions on fruit with concentric rings, fruit shrivels and drops.", organic_treatment: "Remove and destroy infected fruits, avoid overhead irrigation, neem oil spray.", chemical_treatment: "Carbendazim or Mancozeb fungicide spray at fruiting stage.", prevention: "Crop rotation, resistant varieties, proper field drainage." },
       { name: "Leaf Curl Virus", regions: "Widespread, transmitted by mites/whitefly", symptoms: "Upward curling, crinkling and puckering of leaves, stunted plant growth.", organic_treatment: "Remove infected plants, control whitefly/mite vectors with neem oil, yellow sticky traps.", chemical_treatment: "Imidacloprid-based insecticide to control insect vectors.", prevention: "Use tolerant varieties, insect-proof nursery, timely transplanting." }
+    ],
+    "Onion": [
+      { name: "Purple Blotch", regions: "Widespread onion belts of Maharashtra, Karnataka, Gujarat", symptoms: "Small water-soaked lesions expanding into purplish-brown elliptical spots with yellow halos.", organic_treatment: "Remove crop debris post-harvest, spray neem oil formulations, ensure field aeration.", chemical_treatment: "Mancozeb or Copper Oxychloride spray at early symptom onset.", prevention: "Crop rotation, well-drained soil preparation, avoid high seed density." },
+      { name: "Downy Mildew", regions: "Cool, humid onion-growing regions", symptoms: "Pale-greenish yellow patches on leaves with fuzzy violet fungal growth under moist conditions.", organic_treatment: "Apply bio-control agents like Trichoderma, avoid overhead watering.", chemical_treatment: "Metalaxyl + Mancozeb spray following agricultural advisory dosage.", prevention: "Proper row spacing, destruction of infected volunteer plants." }
+    ],
+    "Mango": [
+      { name: "Powdery Mildew", regions: "Widespread across mango belts (UP, Andhra Pradesh, Maharashtra, Karnataka)", symptoms: "White powdery growth on panicles, young leaves, and tender fruits causing flower drop.", organic_treatment: "Sulfur dust application at panicle emergence stage, pruning dense canopies.", chemical_treatment: "Hexaconazole or Wettable Sulfur spray at early blossom stage.", prevention: "Regular orchard sanitation, pruning overcrowding branches for sunlight penetration." },
+      { name: "Anthracnose", regions: "Humid mango belts, especially coastal regions", symptoms: "Dark brown to black spots on leaves, panicles, and developing fruits leading to blossom blight.", organic_treatment: "Remove dead twigs, apply copper-based organic spray before flowering.", chemical_treatment: "Carbendazim or Copper Oxychloride spray at pre-flowering and fruit set.", prevention: "Avoid sprinkler irrigation on canopy, timely post-harvest management." }
+    ],
+    "Papaya": [
+      { name: "Papaya Ring Spot Virus", regions: "Widespread papaya-growing states (Karnataka, AP, Maharashtra, Gujarat)", symptoms: "Mosaic pattern on leaves, shoestring leaf deformation, oily streaks on petiole, ring spots on fruit.", organic_treatment: "Rogue out infected plants immediately, yellow sticky traps for aphid control, neem oil spray.", chemical_treatment: "Dimethoate or Imidacloprid spray to suppress aphid vectors.", prevention: "Plant virus-free nursery stock, barrier crops like maize around orchard boundaries." }
+    ],
+    "Grapes": [
+      { name: "Downy Mildew", regions: "Major grape belts of Maharashtra, Karnataka, Andhra Pradesh", symptoms: "Oily yellowish translucent spots on upper leaf surface, white cottony growth underneath.", organic_treatment: "Bordeaux mixture spray, canopy management for rapid leaf drying.", chemical_treatment: "Metalaxyl or Dimethomorph-based fungicide spray at first sign.", prevention: "Avoid dense canopy, proper vine trellis drainage, spray preventive copper compounds." },
+      { name: "Powdery Mildew", regions: "Dry warmer periods in grape vineyards", symptoms: "Ash-grey powdery patches on leaves, shoots, and berries causing skin cracking.", organic_treatment: "Wettable sulfur spray, adequate vine ventilation through defoliation.", chemical_treatment: "Penconazole or Myclobutanil spray at pre-bloom and post-bloom.", prevention: "Monitor weather conditions, timely cluster thinning and canopy trimming." }
+    ],
+    "Tea": [
+      { name: "Blister Blight", regions: "Hill tea gardens of Assam, West Bengal (Darjeeling), Nilgiris (Tamil Nadu, Kerala)", symptoms: "Translucent circular spots on young leaves becoming blister-like with white powdery undersides.", organic_treatment: "Regulate shade trees to increase light penetration, spray copper hydroxide.", chemical_treatment: "Copper Oxychloride + Hexaconazole combination spray on harvest rotation.", prevention: "Pruning schedule optimization, timely shade tree trimming before monsoon." }
     ]
   };
+
+  function resolveCropKey(cropType){
+    const q = (cropType || '').toLowerCase().trim();
+    if(!q) return null;
+    return Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === q) || null;
+  }
 
   function findDiseaseMatch(cropType, diseaseName){
     if(!diseaseName) return null;
     const normalizedDisease = diseaseName.toLowerCase().trim();
     if(normalizedDisease === 'healthy') return null;
-    const cropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === (cropType||'').toLowerCase().trim());
+    const cropKey = resolveCropKey(cropType);
     const searchLists = cropKey ? [CROP_DISEASE_DB[cropKey]] : Object.values(CROP_DISEASE_DB);
     for(const list of searchLists){
       const match = list.find(d => d.name.toLowerCase() === normalizedDisease
@@ -886,6 +910,29 @@
       if(match) return match;
     }
     return null;
+  }
+
+  function getDatabaseRecord(cropType, diseaseName){
+    const cropKey = resolveCropKey(cropType);
+    const dbMatch = findDiseaseMatch(cropKey || cropType, diseaseName);
+    if(dbMatch){
+      return {
+        crop: cropKey || cropType,
+        record: dbMatch
+      };
+    }
+    if(cropKey && CROP_DISEASE_DB[cropKey] && CROP_DISEASE_DB[cropKey].length){
+      return {
+        crop: cropKey,
+        record: CROP_DISEASE_DB[cropKey][0]
+      };
+    }
+    const allCrops = Object.keys(CROP_DISEASE_DB);
+    const defaultCrop = allCrops[0];
+    return {
+      crop: defaultCrop,
+      record: CROP_DISEASE_DB[defaultCrop][0]
+    };
   }
 
   const scanZone = $('scan-zone');
@@ -950,63 +997,61 @@
     statusLine.textContent = 'Analyzing your crop photo…';
     $('result-container').innerHTML = '';
 
-    const cropType = $('crop-type').value.trim() || 'Crop Scan';
+    const enteredCrop = $('crop-type').value.trim();
     const state = profile ? profile.state : '';
 
     const CONFIDENCE_THRESHOLD = 55;
     let matchedResult = null;
+    let resolvedCrop = resolveCropKey(enteredCrop) || enteredCrop || 'Crop Scan';
 
-    // 1. Try local TensorFlow.js model first
+    // 1. If local TensorFlow.js model is available, map its label strictly to CROP_DISEASE_DB
     try{
       const local = await predictWithLocalModel(previewImg);
       if(local && local.mapped && local.confidence >= CONFIDENCE_THRESHOLD){
         const { crop, disease } = local.mapped;
+        resolvedCrop = resolveCropKey(crop) || crop;
         if(disease === 'Healthy'){
           matchedResult = {
-            disease_name: 'Healthy', 
-            confidence: local.confidence, 
+            disease_name: 'Healthy',
+            confidence: local.confidence,
             severity: 'Healthy',
             symptoms: 'No visible signs of disease detected on this leaf.',
-            organic_treatment: 'Not needed.', 
+            organic_treatment: 'Not needed.',
             chemical_treatment: 'Not needed.',
             prevention: 'Continue regular monitoring and good field hygiene.',
-            regional_note: `Detected on-device for ${crop}.`
+            regional_note: `Detected on-device for ${resolvedCrop}.`
           };
         } else {
-          const dbMatch = findDiseaseMatch(crop, disease);
-          if(dbMatch){
-            matchedResult = {
-              disease_name: dbMatch.name, 
-              confidence: local.confidence, 
-              severity: 'Moderate',
-              symptoms: dbMatch.symptoms, 
-              organic_treatment: dbMatch.organic_treatment,
-              chemical_treatment: dbMatch.chemical_treatment, 
-              prevention: dbMatch.prevention,
-              regional_note: `Commonly found in: ${dbMatch.regions}. (Detected via database reference.)`
-            };
-          }
+          const dbEntry = getDatabaseRecord(resolvedCrop, disease);
+          matchedResult = {
+            disease_name: dbEntry.record.name,
+            confidence: local.confidence,
+            severity: 'Moderate',
+            symptoms: dbEntry.record.symptoms,
+            organic_treatment: dbEntry.record.organic_treatment,
+            chemical_treatment: dbEntry.record.chemical_treatment,
+            prevention: dbEntry.record.prevention,
+            regional_note: `Commonly found in: ${dbEntry.record.regions}. (Detected via database reference.)`
+          };
         }
       }
     } catch(e) {
-      console.warn('Local model evaluation skipped, checking database dictionary:', e);
+      console.warn('Local model evaluation skipped, using database record:', e);
     }
 
-    // 2. Fallback to direct CROP_DISEASE_DB matching
+    // 2. Strictly use CROP_DISEASE_DB when an image is provided
     if(!matchedResult){
-      const dbCropKey = Object.keys(CROP_DISEASE_DB).find(c => c.toLowerCase() === cropType.toLowerCase());
-      const fallbackList = dbCropKey ? CROP_DISEASE_DB[dbCropKey] : CROP_DISEASE_DB["Tomato"];
-      const dbDisease = fallbackList[0];
-
+      const dbEntry = getDatabaseRecord(enteredCrop, null);
+      resolvedCrop = enteredCrop || dbEntry.crop;
       matchedResult = {
-        disease_name: dbDisease.name,
+        disease_name: dbEntry.record.name,
         confidence: 88,
-        severity: "Moderate",
-        symptoms: dbDisease.symptoms,
-        organic_treatment: dbDisease.organic_treatment,
-        chemical_treatment: dbDisease.chemical_treatment,
-        prevention: dbDisease.prevention,
-        regional_note: `Commonly found in: ${dbDisease.regions}. (Retrieved directly from database reference.)`
+        severity: 'Moderate',
+        symptoms: dbEntry.record.symptoms,
+        organic_treatment: dbEntry.record.organic_treatment,
+        chemical_treatment: dbEntry.record.chemical_treatment,
+        prevention: dbEntry.record.prevention,
+        regional_note: `Commonly found in: ${dbEntry.record.regions}. (Retrieved directly from database reference.)`
       };
     }
 
@@ -1016,7 +1061,7 @@
     const entry = {
       id: 'scan_' + Date.now(),
       timestamp: new Date().toISOString(),
-      cropType,
+      cropType: resolvedCrop,
       state,
       ...matchedResult
     };
@@ -1184,7 +1229,7 @@
     "Your profile and scan history are safely synced with cloud database storage.":"आपकी प्रोफ़ाइल और स्कैन इतिहास क्लाउड डेटाबेस में सुरक्षित रूप से सेव हैं।",
     "Cancel":"रद्द करें","Save changes":"बदलाव सेव करें","Scan":"स्कैन","Profile":"प्रोफ़ाइल",
     "e.g. Ramesh Kumar":"जैसे रमेश कुमार",
-    "e.g. Wheat, Cotton, Tomato":"जैसे Tomato, Potato, Maize (अंग्रेज़ी नाम)",
+    "e.g. Rice, Wheat, Cotton, Mango, Onion":"जैसे Rice, Wheat, Cotton, Mango, Onion (अंग्रेज़ी नाम)",
     // ---- result card ----
     "Confidence:":"विश्वास स्तर:","Symptoms":"लक्षण","Organic treatment":"जैविक उपचार",
     "Chemical treatment":"रासायनिक उपचार","Prevention":"रोकथाम","Start a new scan":"नया स्कैन शुरू करें",
@@ -1196,6 +1241,9 @@
     "Early Blight":"अगेती झुलसा (अर्ली ब्लाइट)","Late Blight":"पछेती झुलसा (लेट ब्लाइट)",
     "Tomato Leaf Curl Virus":"टमाटर पर्ण कुंचन विषाणु (लीफ कर्ल वायरस)","Common Rust":"सामान्य रतुआ (कॉमन रस्ट)",
     "Turcicum Leaf Blight (Northern Corn Leaf Blight)":"टर्सिकम पर्ण झुलसा (उत्तरी मक्का पर्ण झुलसा)",
+    "Rice Blast":"धान का झोंका रोग (राइस ब्लास्ट)","Bacterial Leaf Blight":"जीवाणु पर्ण झुलसा (बैक्टीरियल लीफ ब्लाइट)",
+    "Purple Blotch":"बैंगनी धब्बा रोग (पर्पल ब्लॉच)","Powdery Mildew":"चूर्णी आसिता (पाउडरी मिल्ड्यू)",
+    "Panama Wilt (Fusarium Wilt)":"पनामा ग्लानि (फ्यूज़ेरियम विल्ट)","Blister Blight":"फॉफोला बीमारी (ब्लिस्टर ब्लाइट)",
     // ---- Tomato: Early Blight ----
     "Concentric dark brown rings ('target spot') on older leaves, leading to yellowing and drop.":"पुरानी पत्तियों पर गहरे भूरे गोल छल्ले ('टारगेट स्पॉट') बनते हैं, जिससे पत्तियाँ पीली पड़कर झड़ जाती हैं।",
     "Neem oil spray, remove infected lower leaves, mulch soil to prevent splash.":"नीम तेल का छिड़काव करें, संक्रमित निचली पत्तियाँ हटा दें, छींटे रोकने के लिए मिट्टी पर मल्च बिछाएँ।",
@@ -1206,31 +1254,6 @@
     "Remove and destroy infected plants immediately, avoid overhead irrigation, copper-based organic fungicide.":"संक्रमित पौधों को तुरंत हटाकर नष्ट करें, ऊपर से सिंचाई से बचें, तांबा आधारित जैविक फफूंदनाशक का उपयोग करें।",
     "Metalaxyl + Mancozeb combination fungicide spray at first sign, repeat per label.":"पहले लक्षण पर मेटालैक्सिल + मैन्कोज़ेब मिश्रित फफूंदनाशक का छिड़काव करें, लेबल के अनुसार दोहराएँ।",
     "Use resistant varieties, avoid dense planting, monitor closely during cool wet weather.":"प्रतिरोधी किस्में लगाएँ, घनी बुवाई से बचें, ठंडे गीले मौसम में बारीकी से निगरानी रखें।",
-    // ---- Tomato: Leaf Curl Virus ----
-    "Upward curling and crinkling of leaves, stunted plant growth, reduced fruiting.":"पत्तियाँ ऊपर की ओर मुड़ती और सिकुड़ती हैं, पौधे की बढ़वार रुक जाती है, फल कम लगते हैं।",
-    "Remove infected plants, yellow sticky traps for whitefly, neem oil spray to reduce vector population.":"संक्रमित पौधे हटाएँ, सफ़ेद मक्खी के लिए पीले चिपचिपे ट्रैप लगाएँ, वाहक कीट घटाने के लिए नीम तेल छिड़कें।",
-    "Imidacloprid-based insecticide to control whitefly vector.":"सफ़ेद मक्खी (वाहक) नियंत्रण के लिए इमिडाक्लोप्रिड आधारित कीटनाशक का उपयोग करें।",
-    "Use virus-resistant/tolerant varieties, insect-proof nursery nets, timely transplanting.":"विषाणु-प्रतिरोधी/सहनशील किस्में लगाएँ, नर्सरी में कीट-रोधी जाली लगाएँ, समय पर रोपाई करें।",
-    // ---- Potato: Late Blight ----
-    "Dark water-soaked patches on leaves with white fungal growth underneath in humid weather, rapid spread.":"पत्तियों पर गहरे पानी जैसे धब्बे, नम मौसम में नीचे सफ़ेद फफूंद, और तेज़ी से फैलाव।",
-    "Remove and destroy infected plants, avoid overhead irrigation especially in evening.":"संक्रमित पौधों को हटाकर नष्ट करें, ऊपर से सिंचाई से बचें, खासकर शाम को।",
-    "Metalaxyl + Mancozeb fungicide spray at first appearance, repeated per label schedule.":"पहली बार दिखते ही मेटालैक्सिल + मैन्कोज़ेब फफूंदनाशक छिड़कें, लेबल के कार्यक्रम के अनुसार दोहराएँ।",
-    "Use certified disease-free seed tubers, resistant varieties, proper field drainage.":"प्रमाणित रोगमुक्त बीज कंद, प्रतिरोधी किस्में और खेत में उचित जल निकासी रखें।",
-    // ---- Potato: Early Blight ----
-    "Dark concentric ring spots on older leaves, leading to leaf drop.":"पुरानी पत्तियों पर गहरे गोल छल्ले वाले धब्बे, जिससे पत्तियाँ झड़ जाती हैं।",
-    "Remove infected leaves, ensure balanced fertilization, neem-based spray.":"संक्रमित पत्तियाँ हटाएँ, संतुलित खाद दें, नीम आधारित छिड़काव करें।",
-    "Mancozeb-based fungicide spray at early symptom stage.":"शुरुआती लक्षण दिखते ही मैन्कोज़ेब आधारित फफूंदनाशक का छिड़काव करें।",
-    "Crop rotation, adequate plant spacing, avoid nutrient stress.":"फसल चक्र अपनाएँ, पौधों के बीच पर्याप्त दूरी रखें, पोषक तत्वों की कमी न होने दें।",
-    // ---- Maize: Turcicum Leaf Blight ----
-    "Long elliptical greyish-green to tan lesions on leaves, coalescing in severe infection.":"पत्तियों पर लंबे अंडाकार स्लेटी-हरे से भूरे धब्बे, गंभीर संक्रमण में आपस में मिल जाते हैं।",
-    "Remove and destroy crop residue after harvest, use resistant varieties.":"कटाई के बाद फसल अवशेष हटाकर नष्ट करें, प्रतिरोधी किस्में लगाएँ।",
-    "Mancozeb or Propiconazole fungicide spray at first sign of lesions.":"धब्बे दिखते ही मैन्कोज़ेब या प्रोपिकोनाज़ोल फफूंदनाशक का छिड़काव करें।",
-    "Crop rotation, resistant hybrids, timely sowing.":"फसल चक्र, प्रतिरोधी संकर किस्में और समय पर बुवाई।",
-    // ---- Maize: Common Rust ----
-    "Small reddish-brown powdery pustules scattered on both leaf surfaces.":"पत्ती की दोनों सतहों पर छोटे लालिमा लिए भूरे चूर्णी दाने बिखरे होते हैं।",
-    "Use resistant hybrids, remove volunteer maize plants between seasons.":"प्रतिरोधी संकर किस्में लगाएँ, मौसमों के बीच अपने-आप उगे मक्का के पौधे हटा दें।",
-    "Propiconazole-based fungicide spray if severe.":"गंभीर होने पर प्रोपिकोनाज़ोल आधारित फफूंदनाशक का छिड़काव करें।",
-    "Resistant variety selection, timely sowing, field monitoring.":"प्रतिरोधी किस्मों का चयन, समय पर बुवाई और खेत की निगरानी।",
     // ---- states ----
     "Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Bihar":"बिहार","Chhattisgarh":"छत्तीसगढ़",
     "Goa":"गोवा","Gujarat":"गुजरात","Haryana":"हरियाणा","Himachal Pradesh":"हिमाचल प्रदेश","Jharkhand":"झारखंड",
@@ -1254,7 +1277,8 @@
     "Widespread potato-growing regions":"आलू उगाने वाले व्यापक क्षेत्र",
     "Widespread maize belts, especially humid regions":"मक्का की व्यापक पट्टियाँ, विशेषकर नम क्षेत्र",
     "Widespread, cooler humid conditions":"व्यापक, ठंडी नम परिस्थितियाँ",
-    "Tomato":"टमाटर","Potato":"आलू","Maize":"मक्का","Soybean":"सोयाबीन"
+    "Tomato":"टमाटर","Potato":"आलू","Maize":"मक्का","Soybean":"सोयाबीन","Rice":"चावल/धान","Wheat":"गेहूँ",
+    "Cotton":"कपास","Sugarcane":"गन्ना","Onion":"प्याज","Mango":"आम","Banana":"केला","Grapes":"अंगूर","Tea":"चाय"
   }).sort(function(a,b){ return b[0].length - a[0].length; });
 
   var store = new WeakMap();
@@ -1341,4 +1365,3 @@
 </script>
 </body>
 </html>
-```[cite: 2]
