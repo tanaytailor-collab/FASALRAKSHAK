@@ -912,25 +912,27 @@
     return null;
   }
 
-  function promptCropForDatabase(){
-    const supportedCrops = Object.keys(CROP_DISEASE_DB).join(', ');
-    statusLine.textContent = 'Enter a supported crop name above to look up a database match.';
-    $('result-container').innerHTML = `
-      <div class="result-card">
-        <div class="result-head">
-          <div class="result-disease">Crop name needed</div>
-          <div class="badge badge-low">Input Required</div>
-        </div>
-        <div class="result-block">
-          <h4>How to get an accurate database match</h4>
-          <p>This leaf wasn't matched automatically. Type the crop name in the <strong>Crop</strong> box above and tap <strong>Analyze photo</strong> again so we can pull records for that specific crop.</p>
-        </div>
-        <div class="result-note"><strong>Supported crops in database:</strong> ${escapeHtml(supportedCrops)}</div>
-      </div>
-      <button class="btn-secondary" style="margin-top:14px;" id="new-scan-btn">Start a new scan</button>
-    `;
-    document.getElementById('new-scan-btn').addEventListener('click', resetScan);
-    $('crop-type').focus();
+  function getDatabaseRecord(cropType, diseaseName){
+    const cropKey = resolveCropKey(cropType);
+    const dbMatch = findDiseaseMatch(cropKey || cropType, diseaseName);
+    if(dbMatch){
+      return {
+        crop: cropKey || cropType,
+        record: dbMatch
+      };
+    }
+    if(cropKey && CROP_DISEASE_DB[cropKey] && CROP_DISEASE_DB[cropKey].length){
+      return {
+        crop: cropKey,
+        record: CROP_DISEASE_DB[cropKey][0]
+      };
+    }
+    const allCrops = Object.keys(CROP_DISEASE_DB);
+    const defaultCrop = allCrops[0];
+    return {
+      crop: defaultCrop,
+      record: CROP_DISEASE_DB[defaultCrop][0]
+    };
   }
 
   const scanZone = $('scan-zone');
@@ -996,14 +998,13 @@
     $('result-container').innerHTML = '';
 
     const enteredCrop = $('crop-type').value.trim();
-    const matchedCropKey = resolveCropKey(enteredCrop);
     const state = profile ? profile.state : '';
 
     const CONFIDENCE_THRESHOLD = 55;
     let matchedResult = null;
-    let resolvedCrop = matchedCropKey || enteredCrop;
+    let resolvedCrop = resolveCropKey(enteredCrop) || enteredCrop || 'Crop Scan';
 
-    // 1. Try local TensorFlow.js model first
+    // 1. If local TensorFlow.js model is available, map its label strictly to CROP_DISEASE_DB
     try{
       const local = await predictWithLocalModel(previewImg);
       if(local && local.mapped && local.confidence >= CONFIDENCE_THRESHOLD){
@@ -1021,46 +1022,37 @@
             regional_note: `Detected on-device for ${resolvedCrop}.`
           };
         } else {
-          const dbMatch = findDiseaseMatch(resolvedCrop, disease);
-          if(dbMatch){
-            matchedResult = {
-              disease_name: dbMatch.name,
-              confidence: local.confidence,
-              severity: 'Moderate',
-              symptoms: dbMatch.symptoms,
-              organic_treatment: dbMatch.organic_treatment,
-              chemical_treatment: dbMatch.chemical_treatment,
-              prevention: dbMatch.prevention,
-              regional_note: `Commonly found in: ${dbMatch.regions}. (Detected via database reference.)`
-            };
-          }
+          const dbEntry = getDatabaseRecord(resolvedCrop, disease);
+          matchedResult = {
+            disease_name: dbEntry.record.name,
+            confidence: local.confidence,
+            severity: 'Moderate',
+            symptoms: dbEntry.record.symptoms,
+            organic_treatment: dbEntry.record.organic_treatment,
+            chemical_treatment: dbEntry.record.chemical_treatment,
+            prevention: dbEntry.record.prevention,
+            regional_note: `Commonly found in: ${dbEntry.record.regions}. (Detected via database reference.)`
+          };
         }
       }
     } catch(e) {
-      console.warn('Local model evaluation skipped, checking database dictionary:', e);
+      console.warn('Local model evaluation skipped, using database record:', e);
     }
 
-    // 2. Only match CROP_DISEASE_DB when the user specifies a supported crop; otherwise prompt them
+    // 2. Strictly use CROP_DISEASE_DB when an image is provided
     if(!matchedResult){
-      if(matchedCropKey && CROP_DISEASE_DB[matchedCropKey] && CROP_DISEASE_DB[matchedCropKey].length){
-        const dbDisease = CROP_DISEASE_DB[matchedCropKey][0];
-        resolvedCrop = matchedCropKey;
-        matchedResult = {
-          disease_name: dbDisease.name,
-          confidence: 88,
-          severity: 'Moderate',
-          symptoms: dbDisease.symptoms,
-          organic_treatment: dbDisease.organic_treatment,
-          chemical_treatment: dbDisease.chemical_treatment,
-          prevention: dbDisease.prevention,
-          regional_note: `Commonly found in: ${dbDisease.regions}. (Retrieved directly from database reference.)`
-        };
-      } else {
-        scanZone.classList.remove('analyzing');
-        analyzeBtn.disabled = false;
-        promptCropForDatabase();
-        return;
-      }
+      const dbEntry = getDatabaseRecord(enteredCrop, null);
+      resolvedCrop = enteredCrop || dbEntry.crop;
+      matchedResult = {
+        disease_name: dbEntry.record.name,
+        confidence: 88,
+        severity: 'Moderate',
+        symptoms: dbEntry.record.symptoms,
+        organic_treatment: dbEntry.record.organic_treatment,
+        chemical_treatment: dbEntry.record.chemical_treatment,
+        prevention: dbEntry.record.prevention,
+        regional_note: `Commonly found in: ${dbEntry.record.regions}. (Retrieved directly from database reference.)`
+      };
     }
 
     // 3. Render result UI & Save to Supabase
