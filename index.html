@@ -77,7 +77,7 @@
     color: var(--soil);
     margin-bottom:5px;
   }
-  .field input[type=text], .field input[type=password], .field select{
+  .field input[type=text], .field select{
     width:100%;
     padding:12px 14px;
     border:1.5px solid var(--line);
@@ -88,7 +88,6 @@
     color: var(--ink);
   }
   .field input:focus, .field select:focus{ outline:none; border-color: var(--leaf); }
-  .field-note{ font-size:11px; color:var(--ink-soft); margin-top:4px; }
 
   .lang-toggle{ display:flex; gap:8px; }
   .lang-btn{
@@ -311,7 +310,7 @@
         <path d="M24 14C24 14 30 18 30 25C30 30 27 33 24 34C21 33 18 30 18 25C18 18 24 14 24 14Z" fill="#4B7F45"/>
       </svg>
       <h1 class="onb-title">Fasal<em>Rakshak</em></h1>
-      <p class="onb-tag" id="onb-tag">Direct browser crop scan powered by Gemini AI API.</p>
+      <p class="onb-tag" id="onb-tag">Crop disease detection and treatment guidance for Indian farmers.</p>
     </div>
 
     <div class="field">
@@ -323,11 +322,6 @@
       <select id="onb-state">
         <option value="">Select your state</option>
       </select>
-    </div>
-    <div class="field">
-      <label for="onb-apikey" id="lbl-onb-apikey">Gemini API Key</label>
-      <input type="password" id="onb-apikey" placeholder="AIzaSy...">
-      <div class="field-note" id="onb-key-note">Key stays stored in your browser's local memory only.</div>
     </div>
     <div class="field">
       <label id="lbl-onb-lang">Preferred language</label>
@@ -352,7 +346,7 @@
       </div>
     </div>
 
-    <div class="section-eyebrow" id="scan-eyebrow">Direct AI Scan</div>
+    <div class="section-eyebrow" id="scan-eyebrow">New scan</div>
     <div class="section-title" id="scan-title">Diagnose a crop</div>
 
     <div class="field">
@@ -379,9 +373,9 @@
       <img id="preview-img" style="display:none;" alt="Uploaded crop preview">
     </div>
     <input type="file" id="file-input" accept="image/*" capture="environment">
-    <p class="scan-hint" id="scan-hint"><strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for AI analysis.</p>
+    <p class="scan-hint" id="scan-hint"><strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for analysis.</p>
 
-    <button class="btn-primary" id="analyze-btn" disabled>Analyze photo with Gemini</button>
+    <button class="btn-primary" id="analyze-btn" disabled>Analyze photo</button>
     <p class="status-line" id="status-line"></p>
 
     <div id="result-container"></div>
@@ -424,11 +418,11 @@
 
     <div class="privacy-note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 10-3.6-1.6-7-5-7-10V5l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-      <span id="privacy-text">Serverless mode: Calls Google Gemini API directly from browser. All data and API keys stay inside your browser.</span>
+      <span id="privacy-text">Crop photos are analyzed via your local backend service, while your profile and scan history stay saved in browser memory.</span>
     </div>
 
     <div id="profile-view">
-      <button class="btn-secondary" id="edit-profile-btn">Edit profile & API Key</button>
+      <button class="btn-secondary" id="edit-profile-btn">Edit profile</button>
     </div>
 
     <div id="profile-edit" style="display:none;">
@@ -439,10 +433,6 @@
       <div class="field">
         <label for="edit-state" id="lbl-edit-state">Your state</label>
         <select id="edit-state"></select>
-      </div>
-      <div class="field">
-        <label for="edit-apikey" id="lbl-edit-apikey">Gemini API Key</label>
-        <input type="password" id="edit-apikey">
       </div>
       <div class="field">
         <label id="lbl-edit-lang">Preferred language</label>
@@ -478,6 +468,8 @@
 
 <script>
 (function(){
+  const BACKEND_API_URL = 'http://localhost:3001/api/analyze-crop';
+
   const INDIAN_STATES = [
     "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat",
     "Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh",
@@ -494,31 +486,28 @@
 
   const UI_TEXT = {
     English: {
-      onbTag: "Direct browser crop scan powered by Gemini AI API.",
+      onbTag: "Crop disease detection and treatment guidance for Indian farmers.",
       onbName: "Your name",
       onbNamePh: "e.g. Tanay Tailor",
       onbState: "Your state",
       onbStateDefault: "Select your state",
-      onbApiKey: "Gemini API Key",
-      onbKeyNote: "Key stays stored in your browser's local memory only.",
       onbLang: "Preferred language",
       onbSubmit: "Start scanning crops",
       greetingPrefix: "Namaste, ",
-      scanEyebrow: "Direct AI Scan",
+      scanEyebrow: "New scan",
       scanTitle: "Diagnose a crop",
       cropSelectLabel: "Crop hint (optional)",
       cropSelectDefault: "Auto-detect crop (or choose)",
       cropTypeLabel: "Crop or observation note (optional)",
       cropTypePh: "e.g. Tomato, Rice, Cotton, Yellow spots",
-      scanHint: "<strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for AI analysis.",
-      analyzeBtn: "Analyze photo with Gemini",
-      analyzingStatus: "Analyzing image directly with Gemini Vision API…",
+      scanHint: "<strong>Tap the frame</strong> to upload a leaf, fruit, or plant photo for analysis.",
+      analyzeBtn: "Analyze photo",
+      analyzingStatus: "Analyzing photo on server…",
       notCropStatus: "No crop or plant detected in this photo.",
       notCropBadge: "Not a Crop",
       notCropDetails: "Details",
       notCropFallback: "Please upload a clear photo of a crop leaf, fruit, or plant.",
-      errorStatus: "Gemini direct request failed. Please check your API key or image size.",
-      missingKeyAlert: "Missing Gemini API Key. Please update it in Profile tab.",
+      errorStatus: "Could not reach backend server at localhost:3001. Make sure node server.js is running.",
       confidenceLabel: "Confidence",
       symptomsTitle: "Symptoms",
       organicTitle: "Organic treatment",
@@ -529,11 +518,10 @@
       historyTitle: "History",
       emptyHistory: "No scans yet.<br>Your past crop scans will appear here.",
       profileSub: "Your settings & profile",
-      privacyText: "Serverless mode: Calls Google Gemini API directly from browser. All data and API keys stay inside your browser.",
-      editProfileBtn: "Edit profile & API Key",
+      privacyText: "Crop photos are analyzed via your local backend service, while your profile and scan history stay saved in browser memory.",
+      editProfileBtn: "Edit profile",
       editName: "Your name",
       editState: "Your state",
-      editApiKey: "Gemini API Key",
       editLang: "Preferred language",
       cancelBtn: "Cancel",
       saveBtn: "Save changes",
@@ -542,31 +530,28 @@
       navProfile: "Profile"
     },
     Hindi: {
-      onbTag: "Gemini AI API द्वारा संचालित सीधा ब्राउज़र फ़सल स्कैन।",
+      onbTag: "भारतीय किसानों के लिए फ़सल रोग पहचान और उपचार मार्गदर्शन।",
       onbName: "आपका नाम",
       onbNamePh: "उदा. तनय टेलर",
       onbState: "आपका राज्य",
       onbStateDefault: "अपना राज्य चुनें",
-      onbApiKey: "Gemini API कुंजी",
-      onbKeyNote: "कुंजी केवल आपके ब्राउज़र की लोकल मेमोरी में सुरक्षित रहती है।",
       onbLang: "पसंदीदा भाषा",
       onbSubmit: "फ़सल स्कैन शुरू करें",
       greetingPrefix: "नमस्ते, ",
-      scanEyebrow: "सीधा AI स्कैन",
+      scanEyebrow: "नया स्कैन",
       scanTitle: "फ़सल की जांच करें",
       cropSelectLabel: "फ़सल संकेत (वैकल्पिक)",
       cropSelectDefault: "फ़सल स्वतः पहचानें (या चुनें)",
       cropTypeLabel: "फ़सल या अवलोकन नोट (वैकल्पिक)",
       cropTypePh: "उदा. टमाटर, चावल, कपास, पीले धब्बे",
-      scanHint: "AI जांच के लिए पत्ती, फल या पौधे की फ़ोटो अपलोड करने हेतु <strong>फ़्रेम पर टैप करें</strong>।",
-      analyzeBtn: "Gemini से फ़ोटो जांचें",
-      analyzingStatus: "Gemini Vision API से सीधे छवि का विश्लेषण हो रहा है…",
+      scanHint: "जांच के लिए पत्ती, फल या पौधे की फ़ोटो अपलोड करने हेतु <strong>फ़्रेम पर टैप करें</strong>।",
+      analyzeBtn: "फ़ोटो जांचें",
+      analyzingStatus: "सर्वर पर फ़ोटो का विश्लेषण हो रहा है…",
       notCropStatus: "इस फ़ोटो में कोई फ़सल या पौधा नहीं मिला।",
       notCropBadge: "फ़सल नहीं है",
       notCropDetails: "विवरण",
       notCropFallback: "कृपया फ़सल की पत्ती, फल या पौधे की स्पष्ट फ़ोटो अपलोड करें।",
-      errorStatus: "Gemini अनुरोध विफल रहा। कृपया अपनी API कुंजी या छवि का आकार जांचें।",
-      missingKeyAlert: "Gemini API कुंजी मौजूद नहीं है। कृपया प्रोफ़ाइल टैब में इसे अपडेट करें।",
+      errorStatus: "localhost:3001 पर सर्वर से संपर्क नहीं हो सका। सुनिश्चित करें कि node server.js चल रहा है।",
       confidenceLabel: "विश्वसनीयता",
       symptomsTitle: "लक्षण",
       organicTitle: "जैविक उपचार",
@@ -577,11 +562,10 @@
       historyTitle: "इतिहास",
       emptyHistory: "अभी कोई स्कैन नहीं है।<br>आपके पिछले फ़सल स्कैन यहाँ दिखेंगे।",
       profileSub: "आपकी सेटिंग्स और प्रोफ़ाइल",
-      privacyText: "सर्वरलेस मोड: ब्राउज़र से सीधे Google Gemini API को कॉल करता है। सभी डेटा और API कुंजियाँ आपके ब्राउज़र में ही रहती हैं।",
-      editProfileBtn: "प्रोफ़ाइल और API कुंजी बदलें",
+      privacyText: "फ़सल की फ़ोटो आपके स्थानीय सर्वर पर जाँची जाती हैं, जबकि प्रोफ़ाइल और इतिहास ब्राउज़र में सहेजे जाते हैं।",
+      editProfileBtn: "प्रोफ़ाइल बदलें",
       editName: "आपका नाम",
       editState: "आपका राज्य",
-      editApiKey: "Gemini API कुंजी",
       editLang: "पसंदीदा भाषा",
       cancelBtn: "रद्द करें",
       saveBtn: "बदलाव सहेजें",
@@ -630,8 +614,6 @@
     $('onb-name').placeholder = strings.onbNamePh;
     $('lbl-onb-state').textContent = strings.onbState;
     onbStateSel.options[0].textContent = strings.onbStateDefault;
-    $('lbl-onb-apikey').textContent = strings.onbApiKey;
-    $('onb-key-note').textContent = strings.onbKeyNote;
     $('lbl-onb-lang').textContent = strings.onbLang;
     $('onb-submit').textContent = strings.onbSubmit;
 
@@ -652,7 +634,6 @@
     $('edit-profile-btn').textContent = strings.editProfileBtn;
     $('lbl-edit-name').textContent = strings.editName;
     $('lbl-edit-state').textContent = strings.editState;
-    $('lbl-edit-apikey').textContent = strings.editApiKey;
     $('lbl-edit-lang').textContent = strings.editLang;
     $('cancel-edit-btn').textContent = strings.cancelBtn;
     $('save-edit-btn').textContent = strings.saveBtn;
@@ -724,11 +705,9 @@
   $('onb-submit').addEventListener('click', () => {
     const name = $('onb-name').value.trim();
     const state = onbStateSel.value;
-    const apiKey = $('onb-apikey').value.trim();
     if (!name) { $('onb-name').focus(); return; }
     if (!state) { onbStateSel.focus(); return; }
-    if (!apiKey) { $('onb-apikey').focus(); return; }
-    profile = { name, state, apiKey, language: selectedLang };
+    profile = { name, state, language: selectedLang };
     saveProfile(profile);
     applyLanguageUI();
     enterApp();
@@ -785,77 +764,32 @@
     }
   });
 
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = error => reject(error);
-    });
-  }
-
   $('analyze-btn').addEventListener('click', async () => {
     if (!selectedFile) return;
-    if (!profile?.apiKey) {
-      alert(t().missingKeyAlert);
-      return;
-    }
 
     $('analyze-btn').disabled = true;
     $('status-line').textContent = t().analyzingStatus;
     $('result-container').innerHTML = '';
 
     try {
-      const base64Data = await fileToBase64(selectedFile);
-      const cropHint = $('crop-type').value.trim() || cropSelect.value.trim() || "Unspecified";
-      const outputLang = profile.language || 'English';
+      const formData = new FormData();
+      formData.append('image', selectedFile);
 
-      const promptText = `Analyze this plant image for crop disease identification in India.
-User State: ${profile.state || "India"}
-Response Language: ${outputLang} (Write all text values—crop_name, disease_name, severity, symptoms, organic_treatment, chemical_treatment, prevention, regional_note—in ${outputLang})
-User Crop Hint: ${cropHint}
+      const cropHint = $('crop-type').value.trim() || cropSelect.value.trim();
+      if (cropHint) formData.append('cropHint', cropHint);
+      if (profile?.state) formData.append('state', profile.state);
+      if (profile?.language) formData.append('language', profile.language);
 
-Respond ONLY with a raw valid JSON object (no markdown formatting, no backticks, no markdown fence block) with these exact keys:
-{
-  "is_crop_or_plant": true or false,
-  "crop_name": "identified crop name or 'Unknown'",
-  "disease_name": "identified disease or 'Healthy' or 'Unrecognized Image'",
-  "confidence": integer between 0 and 100,
-  "severity": "Healthy" or "Low" or "Moderate" or "High",
-  "symptoms": "short description of visual symptoms",
-  "organic_treatment": "organic / natural treatment steps",
-  "chemical_treatment": "recommended agricultural chemical treatment",
-  "prevention": "preventive measures for future crops",
-  "regional_note": "specific agricultural note for ${profile.state || "India"}"
-}`;
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(profile.apiKey)}`;
-
-      const payload = {
-        contents: [
-          {
-            parts: [
-              { text: promptText },
-              { inline_data: { mime_type: selectedFile.type || "image/jpeg", data: base64Data } }
-            ]
-          }
-        ]
-      };
-
-      const res = await fetch(url, {
+      const res = await fetch(BACKEND_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: formData
       });
 
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Gemini API error (${res.status}): ${errText}`);
+        throw new Error(`Request failed with status ${res.status}`);
       }
 
-      const resData = await res.json();
-      const rawText = resData.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleanJsonStr = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-      const data = JSON.parse(cleanJsonStr);
+      const data = await res.json();
 
       if (data.is_crop_or_plant === false) {
         $('status-line').textContent = t().notCropStatus;
@@ -991,7 +925,6 @@ Respond ONLY with a raw valid JSON object (no markdown formatting, no backticks,
   $('edit-profile-btn').addEventListener('click', () => {
     $('edit-name').value = profile.name;
     editStateSel.value = profile.state;
-    $('edit-apikey').value = profile.apiKey || '';
     editLang = profile.language || 'English';
     document.querySelectorAll('#edit-lang-toggle .lang-btn').forEach(b => {
       b.classList.toggle('selected', b.dataset.lang === editLang);
@@ -1013,9 +946,8 @@ Respond ONLY with a raw valid JSON object (no markdown formatting, no backticks,
   $('save-edit-btn').addEventListener('click', () => {
     const name = $('edit-name').value.trim();
     const state = editStateSel.value;
-    const apiKey = $('edit-apikey').value.trim();
-    if (!name || !state || !apiKey) return;
-    profile = { name, state, apiKey, language: editLang };
+    if (!name || !state) return;
+    profile = { name, state, language: editLang };
     saveProfile(profile);
     applyLanguageUI();
     renderProfile();
